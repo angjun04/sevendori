@@ -1,0 +1,19 @@
+{
+"name": "7돌이 - 4교대 군인 스케줄러",
+"short_name": "7돌이",
+"description": "4교대 군인 맞춤형 근무표·전역일·출타·보상휴가 스케줄러",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#F2F4F6",
+"theme_color": "#1E5631",
+"icons": [
+{
+"src": "./icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
