@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>7돌이</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1E5631" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#1E5631" id="metaThemeColor" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="7돌이" />
@@ -16,6 +17,7 @@
     :root {
       --bg: #F2F4F6;
       --surface: #FFFFFF;
+      --surface-2: #F7F8FA;
       --text: #191F28;
       --muted: #6B7684;
       --line: #E5E8EB;
@@ -23,33 +25,38 @@
       --accent-soft: #E8F3EC;
       --danger: #D92D20;
       --danger-soft: #FEECEB;
+      --warn: #B25E09;
+      --warn-soft: #FEF6E7;
       --day-bg: #EBF3FE; --day-fg: #1B64DA;
       --night-bg: #F3EEFE; --night-fg: #6E40C9;
       --yabi-bg: #FEF6E7; --yabi-fg: #B25E09;
       --wanbi-bg: #E8F3EC; --wanbi-fg: #1E5631;
-      --wait-bg: #F2F4F6; --wait-fg: #6B7684;
+      --wait-bg: #ECEFF2; --wait-fg: #525E6C;
       --leave-bg: #FEECEB; --leave-fg: #C02626;
       --sup-bg: #E6F4F1; --sup-fg: #0F766E;
-      --ev-bg: #F3F4F6; --ev-fg: #4B5563;
+      --ev-dot: #1E5631;
     }
-    html.dark {
-      --bg: #0F1012;
-      --surface: #181A1E;
-      --text: #F2F4F6;
-      --muted: #8B95A1;
-      --line: #262930;
-      --accent: #2E7D47;
-      --accent-soft: #162B1E;
+    html[data-theme="dark"] {
+      --bg: #121614;
+      --surface: #1A201D;
+      --surface-2: #222925;
+      --text: #F1F5F2;
+      --muted: #9AA69E;
+      --line: #2C3630;
+      --accent: #34A853;
+      --accent-soft: #172B1E;
       --danger: #F97066;
-      --danger-soft: #311B1B;
-      --day-bg: #17253B; --day-fg: #60A5FA;
+      --danger-soft: #331B1B;
+      --warn: #FBBF24;
+      --warn-soft: #332514;
+      --day-bg: #16263D; --day-fg: #60A5FA;
       --night-bg: #261B3B; --night-fg: #C084FC;
       --yabi-bg: #332514; --yabi-fg: #FBBF24;
-      --wanbi-bg: #162B1E; --wanbi-fg: #4ADE80;
-      --wait-bg: #23262D; --wait-fg: #9CA3AF;
+      --wanbi-bg: #172B1E; --wanbi-fg: #4ADE80;
+      --wait-bg: #252D28; --wait-fg: #A3B0A8;
       --leave-bg: #351B1E; --leave-fg: #FB7185;
       --sup-bg: #142E2B; --sup-fg: #2DD4BF;
-      --ev-bg: #23262D; --ev-fg: #D1D5DB;
+      --ev-dot: #4ADE80;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -69,12 +76,30 @@
     button { border: 0; background: none; padding: 0; cursor: pointer; }
     .hidden { display: none !important; }
 
-    /* App Shell */
+    /* Layout Shell */
     .app-shell {
       max-width: 480px; margin: 0 auto; min-height: 100dvh;
       background: var(--bg); position: relative;
-      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
     }
+    .app-header {
+      position: sticky; top: 0; z-index: 30;
+      height: 52px; padding: 0 16px;
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .app-brand {
+      font-size: 18px; font-weight: 800; color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+    .theme-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      font-size: 13px; font-weight: 600; color: var(--text);
+    }
+    .theme-pill svg { width: 15px; height: 15px; stroke-width: 2; flex-shrink: 0; }
+
     .sec {
       background: var(--surface);
       border-top: 1px solid var(--line);
@@ -85,18 +110,20 @@
     .sec:first-child { border-top: 0; }
     .sec-title {
       font-size: 15px; font-weight: 700; margin: 0 0 12px;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .row {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 11px 0;
+      gap: 10px; padding: 12px 0;
       border-bottom: 1px solid var(--line);
     }
     .row:last-child { border-bottom: 0; padding-bottom: 0; }
     .row:first-child { padding-top: 0; }
+
     .muted { color: var(--muted); }
     .accent { color: var(--accent); }
     .danger { color: var(--danger); }
+    .warn { color: var(--warn); }
     .fw6 { font-weight: 600; }
     .fw7 { font-weight: 700; }
     .xs { font-size: 12px; }
@@ -108,7 +135,7 @@
     /* Progress Bar */
     .pbar {
       width: 100%; height: 8px; background: var(--bg);
-      border-radius: 4px; overflow: hidden;
+      border-radius: 999px; overflow: hidden;
     }
     .pbar-fill {
       height: 100%; background: var(--accent);
@@ -118,134 +145,148 @@
     /* Buttons & Inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      height: 40px; padding: 0 14px; border-radius: 8px;
+      min-height: 40px; padding: 0 14px; border-radius: 10px;
       font-size: 14px; font-weight: 600;
-      background: var(--bg); color: var(--text);
+      background: var(--surface-2); color: var(--text);
       border: 1px solid var(--line);
     }
     .btn-primary {
-      background: var(--accent); color: #FFF; border-color: var(--accent);
+      background: var(--accent); color: #FFFFFF; border-color: var(--accent);
     }
     .btn-danger {
       background: var(--danger-soft); color: var(--danger); border-color: transparent;
     }
-    .btn-sm { height: 32px; padding: 0 10px; font-size: 13px; border-radius: 6px; }
-    .btn-full { width: 100%; height: 46px; font-size: 15px; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; min-height: 48px; font-size: 15px; }
     .ipt {
-      width: 100%; height: 42px; padding: 0 12px;
-      border-radius: 8px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--text);
+      width: 100%; min-height: 44px; padding: 0 12px;
+      border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text);
     }
     .ipt-inline {
-      height: 36px; padding: 0 8px; border-radius: 6px;
-      border: 1px solid var(--line); background: var(--bg);
+      min-height: 40px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface-2);
       color: var(--text); text-align: right;
     }
 
-    /* Grid helpers */
+    /* Grid Helpers */
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .stat-box {
-      background: var(--bg); border-radius: 8px; padding: 12px;
+      background: var(--surface-2); border-radius: 10px; padding: 14px;
+      border: 1px solid var(--line);
     }
 
-    /* Bottom Navigation */
+    /* Bottom Navigation (4 Tabs) */
     .bnav {
       position: fixed; left: 50%; transform: translateX(-50%);
       bottom: 0; width: 100%; max-width: 480px;
-      height: calc(56px + env(safe-area-inset-bottom, 0px));
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--surface); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(5, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       z-index: 40;
     }
     .bnav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; font-size: 11px; font-weight: 500; color: var(--muted);
+      min-height: 48px;
     }
     .bnav-btn.active { color: var(--accent); font-weight: 700; }
-    .bnav-btn svg { width: 20px; height: 20px; stroke-width: 1.9; }
+    .bnav-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
 
-    /* Calendar */
+    /* Calendar Header & Integrated Bonus Bar */
     .cal-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: var(--surface);
+      padding: 10px 14px; background: var(--surface);
       border-bottom: 1px solid var(--line); gap: 6px;
     }
-    .cal-nav { display: flex; align-items: center; gap: 4px; }
+    .cal-nav { display: flex; align-items: center; gap: 2px; }
     .cal-icon-btn {
-      width: 32px; height: 32px; border-radius: 6px;
+      width: 40px; height: 40px; border-radius: 8px;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 600; color: var(--text);
+      font-size: 20px; font-weight: 600; color: var(--text);
     }
     .cal-month-btn {
-      font-size: 16px; font-weight: 700; padding: 4px 6px; border-radius: 6px;
+      font-size: 16px; font-weight: 700; padding: 6px 8px; border-radius: 8px;
+      min-height: 40px;
     }
-    .cal-tools { display: flex; align-items: center; gap: 6px; }
-    .cal-tool-btn {
-      height: 30px; padding: 0 10px; border-radius: 6px;
-      font-size: 12px; font-weight: 600;
-      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    .cal-bonus-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: var(--surface);
+      border-bottom: 1px solid var(--line); gap: 10px;
     }
-    .cal-tool-btn.active {
-      background: var(--accent); color: #FFF; border-color: var(--accent);
+    .bonus-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 30px; padding: 0 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
     }
-    .cal-summary {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: 8px 12px; text-align: center; font-size: 12px;
+    .bonus-pill.ok { background: var(--accent-soft); color: var(--accent); }
+    .bonus-pill.no { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+    .hol-stepper {
+      display: inline-flex; align-items: center; gap: 6px;
     }
+    .step-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      font-size: 16px; font-weight: 700; color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 7-Column Calendar Grid with Continuous Horizontal Row Dividers */
     .cal-dow {
       display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
       background: var(--surface); border-bottom: 1px solid var(--line);
       text-align: center; font-size: 11px; font-weight: 600;
-      color: var(--muted); padding: 6px 0;
+      color: var(--muted); padding: 7px 0;
     }
     .cal-dow span:first-child { color: var(--danger); }
     .cal-dow span:last-child { color: var(--day-fg); }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 1px;
-      background: var(--line);
+      background: var(--surface);
       border-bottom: 1px solid var(--line);
       user-select: none;
     }
     .cal-cell {
       background: var(--surface);
-      height: 64px;
-      padding: 3px 2px 2px;
+      height: 62px;
+      padding: 4px 2px 3px;
+      border-bottom: 1px solid var(--line);
       display: flex; flex-direction: column; align-items: stretch;
       overflow: hidden; position: relative;
       cursor: pointer;
     }
+    .cal-cell.last-row { border-bottom: 0; }
     .cal-cell.empty {
-      background: var(--bg); cursor: default; pointer-events: none;
+      background: var(--surface-2); cursor: default; pointer-events: none;
     }
     .cal-cell.selected {
       box-shadow: inset 0 0 0 1.5px var(--accent);
+      background: var(--accent-soft);
     }
     .cal-day-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 2px; margin-bottom: 2px; height: 15px;
+      padding: 0 3px; margin-bottom: 3px; height: 18px;
     }
     .cal-num {
       font-size: 11px; font-weight: 600; line-height: 1;
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 16px; height: 16px; border-radius: 50%;
+      min-width: 18px; height: 18px; border-radius: 50%;
     }
     .cal-num.sun { color: var(--danger); }
     .cal-num.sat { color: var(--day-fg); }
-    .cal-num.today { background: var(--accent); color: #FFF !important; }
-    .cal-dot {
-      width: 4px; height: 4px; border-radius: 50%; background: var(--muted);
+    .cal-num.today { background: var(--accent); color: #FFFFFF !important; }
+    .cal-ev-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--ev-dot);
     }
     .cal-bar {
-      font-size: 10px; font-weight: 600; line-height: 15px; height: 15px;
-      border-radius: 3px; text-align: center;
+      font-size: 10px; font-weight: 700; line-height: 18px; height: 18px;
+      border-radius: 4px; text-align: center;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      padding: 0 2px; margin-bottom: 2px;
+      padding: 0 2px; margin: 0 1px;
     }
     .b-day { background: var(--day-bg); color: var(--day-fg); }
     .b-night { background: var(--night-bg); color: var(--night-fg); }
@@ -254,86 +295,91 @@
     .b-wait { background: var(--wait-bg); color: var(--wait-fg); }
     .b-leave { background: var(--leave-bg); color: var(--leave-fg); }
     .b-sup { background: var(--sup-bg); color: var(--sup-fg); }
-    .b-ev { background: var(--ev-bg); color: var(--ev-fg); }
 
-    /* Agenda Strip */
+    /* Selected Date Strip */
     .agenda {
       background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: 12px 16px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      cursor: pointer;
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .agenda-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .agenda-actions {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
     .tag {
       display: inline-flex; align-items: center;
-      padding: 2px 7px; border-radius: 4px;
-      font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 600;
     }
+    .badge-ok { background: var(--accent-soft); color: var(--accent); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-bad { background: var(--danger-soft); color: var(--danger); }
 
-    /* Quick Stamp Dock */
-    .stamp-dock {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-      width: 100%; max-width: 480px;
-      background: var(--surface); border-top: 1px solid var(--line);
-      padding: 8px 10px 10px; z-index: 35;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    /* 6x2 Quick Input Keypad */
+    .stamp-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
-    .stamp-tabs {
+    .stamp-head {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .stamp-grid {
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
     }
-    .stamp-grid.ev { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .stamp-btn {
-      height: 32px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      min-height: 40px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .stamp-btn.active {
-      background: var(--accent); color: #FFF; border-color: var(--accent);
+      background: var(--accent); color: #FFFFFF; border-color: var(--accent);
     }
 
     /* Chips */
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      height: 34px; padding: 0 11px; border-radius: 6px;
+      min-height: 40px; padding: 0 12px; border-radius: 8px;
       font-size: 13px; font-weight: 600;
-      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
     }
     .chip.active {
-      background: var(--accent); color: #FFF; border-color: var(--accent);
+      background: var(--accent); color: #FFFFFF; border-color: var(--accent);
     }
 
     /* Bottom Sheet & Modal */
     .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48);
       z-index: 60; display: flex; align-items: flex-end; justify-content: center;
       transition: opacity 0.2s ease;
     }
     .sheet {
       width: 100%; max-width: 480px; max-height: 86dvh;
-      background: var(--surface); border-radius: 16px 16px 0 0;
+      background: var(--surface); border-radius: 18px 18px 0 0;
       display: flex; flex-direction: column; overflow: hidden;
       transition: transform 0.22s ease;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .sheet-handle {
-      width: 36px; height: 4px; border-radius: 2px;
+      width: 38px; height: 4px; border-radius: 2px;
       background: var(--line); margin: 10px auto 6px; flex-shrink: 0;
     }
     .sheet-body {
-      padding: 8px 20px 20px; overflow-y: auto; flex: 1;
+      padding: 8px 20px 22px; overflow-y: auto; flex: 1;
     }
     .modal-center {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48);
       z-index: 80; display: flex; align-items: center; justify-content: center;
       padding: 20px;
     }
     .modal-box {
       width: 100%; max-width: 320px; background: var(--surface);
-      border-radius: 12px; padding: 20px; border: 1px solid var(--line);
+      border-radius: 14px; padding: 20px; border: 1px solid var(--line);
     }
 
     /* Onboarding */
@@ -346,54 +392,38 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
 
-    /* Segmented Tabs */
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr;
-      background: var(--bg); padding: 3px; border-radius: 8px; margin-bottom: 14px;
-    }
-    .seg-btn {
-      height: 34px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--muted);
-    }
-    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-
-    /* Reward 12-month grid */
-    .mgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .mcell {
-      padding: 10px 6px; border-radius: 8px; text-align: center;
-      background: var(--bg); border: 1px solid var(--line);
-    }
-    .mcell.ok { background: var(--accent-soft); border-color: var(--accent); }
-    .mcell.sel { box-shadow: inset 0 0 0 1.5px var(--text); }
-
     /* Toast */
     .toast {
       position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-      background: #191F28; color: #FFF; padding: 10px 16px;
-      border-radius: 8px; font-size: 13px; font-weight: 600;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      background: #191F28; color: #FFFFFF; padding: 10px 16px;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
       z-index: 90; white-space: nowrap; pointer-events: none;
     }
-    html.dark .toast { background: #F2F4F6; color: #191F28; }
+    html[data-theme="dark"] .toast { background: #F1F5F2; color: #121614; }
   </style>
 </head>
 <body>
-  <!-- Onboarding View -->
+  <!-- Onboarding Screen -->
   <div id="onboardingView" class="onboard hidden">
     <div class="onboard-inner">
       <div>
-        <div class="sec" style="padding-top:28px;">
-          <div class="xs fw7 accent">7돌이</div>
-          <h1 class="lg fw7" style="margin:6px 0 4px;">복무 정보 입력</h1>
-          <div class="sm muted">전역일과 4교대 근무표 계산에 사용됩니다.</div>
+        <div class="sec" style="padding-top:24px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div class="sm fw7 accent">7돌이</div>
+            <button type="button" class="theme-pill" data-action="toggle-theme" data-theme-btn="1" aria-label="테마 전환"></button>
+          </div>
+          <h1 class="lg fw7" style="margin:8px 0 4px;">복무 정보 입력</h1>
+          <div class="sm muted">전역일, 연가, 4교대 근무표 계산에 사용됩니다.</div>
         </div>
         <div class="sec">
           <div class="row">
             <label for="obBranch" class="sm muted">군별</label>
             <select id="obBranch" class="ipt-inline">
-              <option value="육군">육군 (18개월)</option>
-              <option value="해병">해병 (18개월)</option>
-              <option value="해군">해군 (20개월)</option>
-              <option value="공군">공군 (21개월)</option>
+              <option value="육군">육군</option>
+              <option value="해군">해군</option>
+              <option value="공군">공군</option>
+              <option value="해병대">해병대</option>
             </select>
           </div>
           <div class="row">
@@ -431,20 +461,20 @@
     </div>
   </div>
 
-  <!-- Main App -->
+  <!-- Main App Shell -->
   <div id="appShell" class="app-shell">
+    <header class="app-header">
+      <div class="app-brand">7돌이</div>
+      <button type="button" class="theme-pill" data-action="toggle-theme" data-theme-btn="1" aria-label="테마 전환"></button>
+    </header>
     <main id="mainView">
       <section id="tab-home" class="tab-panel"></section>
       <section id="tab-calendar" class="tab-panel hidden"></section>
       <section id="tab-leave" class="tab-panel hidden"></section>
-      <section id="tab-reward" class="tab-panel hidden"></section>
       <section id="tab-settings" class="tab-panel hidden"></section>
     </main>
 
-    <!-- Quick Stamp Dock -->
-    <div id="stampDock" class="stamp-dock hidden"></div>
-
-    <!-- Bottom Navigation -->
+    <!-- 4-Tab Bottom Navigation -->
     <nav class="bnav" aria-label="하단 메뉴">
       <button type="button" class="bnav-btn active" data-action="nav" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -456,11 +486,7 @@
       </button>
       <button type="button" class="bnav-btn" data-action="nav" data-tab="leave">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-        <span>휴가·출타</span>
-      </button>
-      <button type="button" class="bnav-btn" data-action="nav" data-tab="reward">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span>지원·보상</span>
+        <span>휴가</span>
       </button>
       <button type="button" class="bnav-btn" data-action="nav" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -469,7 +495,7 @@
     </nav>
   </div>
 
-  <!-- Unified Edit Bottom Sheet -->
+  <!-- Swipeable Bottom Sheet (Day Edit / Period Register) -->
   <div id="editBackdrop" class="backdrop hidden" data-action="close-sheet">
     <div id="editSheet" class="sheet" data-stop="1">
       <div class="sheet-handle"></div>
@@ -477,7 +503,7 @@
     </div>
   </div>
 
-  <!-- Quick Month/Year Picker Modal -->
+  <!-- Quick Year/Month Picker Modal -->
   <div id="ymModal" class="modal-center hidden" data-action="close-ym">
     <div class="modal-box" data-stop="1" id="ymModalBody"></div>
   </div>
@@ -501,13 +527,37 @@
       (() => {
         'use strict';
 
-        const STORAGE_KEY = 'choldori_v3';
+        const STORAGE_KEY = '7dori_app_data_v1';
+        const THEME_KEY = '7dori_theme_v1';
         const SHIFTS = ['주간', '야간', '야비', '완비'];
         const SHIFT_CLS = ['b-day', 'b-night', 'b-yabi', 'b-wanbi'];
-        const LEAVES = ['휴가', '외박', '정외', '일외', '열외', '대기'];
-        const SUPPORTS = ['전지', '후지', '주지', '초지', '주초'];
-        const EVENTS = ['주정교', '정전평', '병기본', 'PRI', '사격', '체측', '병생지'];
-        const BRANCH_MONTHS = { '육군': 18, '해병': 18, '해군': 20, '공군': 21 };
+
+        const QUICK_ITEMS = ['연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '주지', '야지', '대기', '초기화'];
+        const DAY_STATUS_LIST = ['정규', '연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '주지', '야지', '대기'];
+        const ZERO_HOUR_SET = new Set(['연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '대기']);
+        const SUP_SET = new Set(['주지', '야지']);
+
+        const UNIT_EVENTS = [
+          '정신전력교육',
+          '주특기평가',
+          '체력검정',
+          '사격훈련',
+          '화생방',
+          '구급법',
+          '경계/전술훈련'
+        ];
+
+        const BRANCH_CFG = {
+          '육군': { months: 18, totalLeave: 24, phases: [6, 6, 6] },
+          '해병대': { months: 18, totalLeave: 24, phases: [6, 6, 6] },
+          '해군': { months: 20, totalLeave: 26, phases: [7, 7, 6] },
+          '공군': { months: 21, totalLeave: 28, phases: [7, 7, 7] }
+        };
+        const PHASE_LIMITS = [
+          { min: 6, max: 10 },
+          { min: 7, max: 11 },
+          { min: 4, max: 11 }
+        ];
 
         // 2026~2028 Korean weekday public holidays (including substitute holidays)
         const KR_HOLIDAYS = new Set([
@@ -526,89 +576,86 @@
         const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const safeRun = (fn) => { try { return fn(); } catch (e) { console.error(e); } };
 
-        /* Date Utilities (UTC safe) */
-        const DU = {
+        /* 1. DateUtil */
+        const DateUtil = {
           pad: (n) => String(n).padStart(2, '0'),
-          fmt: (y, m, d) => `${y}-${DU.pad(m)}-${DU.pad(d)}`,
+          fmt: (y, m, d) => `${y}-${DateUtil.pad(m)}-${DateUtil.pad(d)}`,
           parse: (s) => {
             if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
             const [y, m, d] = s.split('-').map(Number);
             return new Date(Date.UTC(y, m - 1, d));
           },
-          valid: (s) => Boolean(DU.parse(s)),
+          valid: (s) => Boolean(DateUtil.parse(s)),
           today: () => {
             const n = new Date();
-            return DU.fmt(n.getFullYear(), n.getMonth() + 1, n.getDate());
+            return DateUtil.fmt(n.getFullYear(), n.getMonth() + 1, n.getDate());
           },
           addDays: (s, n) => {
-            const dt = DU.parse(s);
+            const dt = DateUtil.parse(s);
             if (!dt) return s;
             dt.setUTCDate(dt.getUTCDate() + n);
-            return DU.fmt(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+            return DateUtil.fmt(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
           },
           addMonths: (s, mAdd) => {
-            const dt = DU.parse(s);
+            const dt = DateUtil.parse(s);
             if (!dt) return s;
             const y = dt.getUTCFullYear(), m = dt.getUTCMonth(), d = dt.getUTCDate();
             const last = new Date(Date.UTC(y, m + mAdd + 1, 0)).getUTCDate();
             const target = new Date(Date.UTC(y, m + mAdd, Math.min(d, last)));
-            return DU.fmt(target.getUTCFullYear(), target.getUTCMonth() + 1, target.getUTCDate());
+            return DateUtil.fmt(target.getUTCFullYear(), target.getUTCMonth() + 1, target.getUTCDate());
           },
           diff: (a, b) => {
-            const da = DU.parse(a), db = DU.parse(b);
+            const da = DateUtil.parse(a), db = DateUtil.parse(b);
             if (!da || !db) return 0;
             return Math.round((db - da) / 86400000);
           },
           dow: (s) => {
-            const dt = DU.parse(s);
+            const dt = DateUtil.parse(s);
             return dt ? dt.getUTCDay() : 0;
           },
           daysInMonth: (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(),
           short: (s) => s ? `${s.slice(2,4)}.${s.slice(5,7)}.${s.slice(8,10)}` : '-',
           kor: (s) => {
-            if (!DU.valid(s)) return '-';
+            if (!DateUtil.valid(s)) return '-';
             const dows = ['일','월','화','수','목','금','토'];
-            return `${parseInt(s.slice(5,7),10)}월 ${parseInt(s.slice(8,10),10)}일 (${dows[DU.dow(s)]})`;
-          },
-          weekRange: (s) => {
-            const dw = DU.dow(s);
-            const monOffset = dw === 0 ? -6 : 1 - dw;
-            const st = DU.addDays(s, monOffset);
-            return { start: st, end: DU.addDays(st, 6) };
+            return `${parseInt(s.slice(5,7),10)}월 ${parseInt(s.slice(8,10),10)}일 (${dows[DateUtil.dow(s)]})`;
           }
         };
 
-        /* State & Store */
+        /* 2. Store */
         const Store = {
-          defaults: () => ({
-            theme: 'light',
-            profile: {
-              branch: '육군',
-              enlistDate: '2026-09-14',
-              eduDate: '2026-10-29',
-              unitDate: '2026-11-12',
-              delayIl: 0,
-              delaySang: 0
-            },
-            cycle: {
-              anchorDate: '2026-12-18',
-              anchorShift: 3
-            },
-            supportHours: { '전지': 4.5, '후지': 4.5, '주지': 9, '초지': 4, '주초': 14 },
-            records: {},
-            recruitPassUsed: false,
-            points: [],
-            customLeaves: [],
-            holidayOverrides: {}
-          }),
+          defaults: () => {
+            const t = DateUtil.today();
+            return {
+              theme: 'light',
+              profile: {
+                branch: '육군',
+                enlistDate: t,
+                eduDate: t,
+                unitDate: t,
+                promoOffsetIl: 0,
+                promoOffsetSang: 0
+              },
+              cycle: {
+                anchorDate: '2026-12-18',
+                anchorShift: 3
+              },
+              records: {},
+              recruitPassUsed: false,
+              points: [],
+              customLeaves: [],
+              holidayOverrides: {}
+            };
+          },
           merge(raw) {
             const d = this.defaults();
             if (!raw || typeof raw !== 'object') return d;
+            const prof = Object.assign({}, d.profile, raw.profile || {});
+            if (prof.branch === '해병') prof.branch = '해병대';
             return {
               theme: raw.theme === 'dark' ? 'dark' : 'light',
-              profile: Object.assign({}, d.profile, raw.profile || {}),
+              profile: prof,
               cycle: Object.assign({}, d.cycle, raw.cycle || {}),
-              supportHours: Object.assign({}, d.supportHours, raw.supportHours || {}),
               records: raw.records && typeof raw.records === 'object' ? raw.records : {},
               recruitPassUsed: Boolean(raw.recruitPassUsed),
               points: Array.isArray(raw.points) ? raw.points : [],
@@ -628,20 +675,18 @@
           rec(ds) {
             const r = state.records[ds];
             return {
-              leave: r && r.leave ? r.leave : '',
-              support: r && r.support ? r.support : '',
+              status: r && r.status ? r.status : '',
               events: r && Array.isArray(r.events) ? r.events.slice() : [],
               memo: r && r.memo ? r.memo : ''
             };
           },
           setRec(ds, obj) {
             const clean = {
-              leave: obj.leave || '',
-              support: obj.support || '',
+              status: obj.status && obj.status !== '정규' && obj.status !== '초기화' ? obj.status : '',
               events: Array.isArray(obj.events) ? [...new Set(obj.events)] : [],
               memo: (obj.memo || '').trim()
             };
-            if (!clean.leave && !clean.support && !clean.events.length && !clean.memo) {
+            if (!clean.status && !clean.events.length && !clean.memo) {
               delete state.records[ds];
             } else {
               state.records[ds] = clean;
@@ -651,169 +696,188 @@
         };
 
         let state = Store.load();
-        const todayStr = DU.today();
+        let todayStr = DateUtil.today();
         const ui = {
           tab: 'home',
           calY: parseInt(todayStr.slice(0, 4), 10),
           calM: parseInt(todayStr.slice(5, 7), 10),
           selDate: todayStr,
-          lastTapDate: '',
-          lastTapAt: 0,
           stampOn: false,
-          stampMode: 'shift',
-          stampVal: '휴가',
+          stampVal: '연가',
           sheetOpen: false,
-          sheetTab: 'day',
+          sheetMode: 'day',
           sheetHistoryPushed: false,
           rangeStart: todayStr,
-          rangeEnd: DU.addDays(todayStr, 1),
-          rangeLeave: '휴가',
-          iloeY: parseInt(todayStr.slice(0, 4), 10),
-          iloeM: parseInt(todayStr.slice(5, 7), 10),
-          rewY: parseInt(todayStr.slice(0, 4), 10),
-          rewM: parseInt(todayStr.slice(5, 7), 10),
+          rangeEnd: DateUtil.addDays(todayStr, 1),
+          rangeStatus: '연가',
           confirmCb: null,
           toastTimer: null
         };
 
-        /* Core Calculations */
+        /* 3. Calc */
         const Calc = {
+          branchCfg() {
+            return BRANCH_CFG[state.profile.branch] || BRANCH_CFG['육군'];
+          },
           dischargeDate() {
-            const m = BRANCH_MONTHS[state.profile.branch] || 18;
-            return DU.addDays(DU.addMonths(state.profile.enlistDate, m), -1);
+            const m = this.branchCfg().months;
+            return DateUtil.addDays(DateUtil.addMonths(state.profile.enlistDate, m), -1);
           },
           shiftIdx(ds) {
-            const diff = DU.diff(state.cycle.anchorDate, ds);
+            const diff = DateUtil.diff(state.cycle.anchorDate, ds);
             return ((state.cycle.anchorShift + diff) % 4 + 4) % 4;
           },
           shiftName(ds) {
             return SHIFTS[this.shiftIdx(ds)];
           },
-          shiftName(ds) {
-            const idx = this.shiftIdx(ds);
-            return idx === -1 ? '대기' : SHIFTS[idx];
-          },
           rankInfo(ds) {
             const en = state.profile.enlistDate;
             const dis = this.dischargeDate();
-            if (ds < en) return { rank: '입대 전', hobong: 0, label: '입대 전', nextDate: en, nextRank: '이병 1호봉' };
-            if (ds > dis) return { rank: '민간인', hobong: 0, label: '전역 완료', nextDate: null, nextRank: '' };
+            if (ds < en) return { rank: '입대 전', hobong: 0, label: '입대 전', startDate: null, nextDate: en, nextRank: '이병 1호봉' };
+            if (ds > dis) return { rank: '민간인', hobong: 0, label: '전역 완료', startDate: null, nextDate: null, nextRank: '' };
 
             const eY = parseInt(en.slice(0,4),10), eM = parseInt(en.slice(5,7),10), eD = parseInt(en.slice(8,10),10);
             const cY = parseInt(ds.slice(0,4),10), cM = parseInt(ds.slice(5,7),10);
-            const early = eD === 1 ? 1 : 0;
-            const mIdx = (cY - eY) * 12 + (cM - eM) + early; // 0 = 이병 1호봉
+            const earlyFirst = eD === 1 ? 1 : 0;
+            const mIdx = (cY - eY) * 12 + (cM - eM) + earlyFirst;
 
             const ilStart = 3;
-            const sangStart = ilStart + 6 + (Number(state.profile.delayIl) || 0);
-            const byeongStart = sangStart + 6 + (Number(state.profile.delaySang) || 0);
+            const sangStart = Math.max(ilStart + 1, ilStart + 6 + (Number(state.profile.promoOffsetIl) || 0));
+            const byeongStart = Math.max(sangStart + 1, sangStart + 6 + (Number(state.profile.promoOffsetSang) || 0));
 
             const promoDate = (targetIdx) => {
-              const offset = targetIdx - early;
+              const offset = targetIdx - earlyFirst;
               const dt = new Date(Date.UTC(eY, eM - 1 + offset, 1));
-              return DU.fmt(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1);
+              return DateUtil.fmt(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 1);
             };
 
-            let rank, hobong, nextDate = null, nextRank = '';
+            let rank, hobong, startDate = null, nextDate = null, nextRank = '';
             if (mIdx < ilStart) {
-              rank = '이병'; hobong = mIdx + 1;
-              nextDate = promoDate(ilStart); nextRank = '일병';
+              rank = '이병'; hobong = mIdx - earlyFirst + 1;
+              startDate = en; nextDate = promoDate(ilStart); nextRank = '일병';
             } else if (mIdx < sangStart) {
               rank = '일병'; hobong = mIdx - ilStart + 1;
-              nextDate = promoDate(sangStart); nextRank = '상병';
+              startDate = promoDate(ilStart); nextDate = promoDate(sangStart); nextRank = '상병';
             } else if (mIdx < byeongStart) {
               rank = '상병'; hobong = mIdx - sangStart + 1;
-              nextDate = promoDate(byeongStart); nextRank = '병장';
+              startDate = promoDate(sangStart); nextDate = promoDate(byeongStart); nextRank = '병장';
             } else {
               rank = '병장'; hobong = mIdx - byeongStart + 1;
-              nextDate = dis; nextRank = '전역';
+              startDate = promoDate(byeongStart); nextDate = dis; nextRank = '민간인';
             }
-            if (nextDate && nextDate > dis) { nextDate = dis; nextRank = '전역'; }
-            return { rank, hobong, label: `${rank} ${hobong}호봉`, nextDate, nextRank };
+            if (nextDate && nextDate > dis) { nextDate = dis; nextRank = '민간인'; }
+            return { rank, hobong, label: `${rank} ${hobong}호봉`, startDate, nextDate, nextRank };
+          },
+          dayHours(ds) {
+            const rec = Store.rec(ds);
+            const st = rec.status;
+            if (st === '주지') return 10;
+            if (st === '야지') return 14;
+            if (st && ZERO_HOUR_SET.has(st)) return 0;
+            const idx = this.shiftIdx(ds);
+            if (idx === 0) return 10;
+            if (idx === 1) return 14;
+            return 0;
+          },
+          autoHolidays(y, m) {
+            const dim = DateUtil.daysInMonth(y, m);
+            let cnt = 0;
+            for (let d = 1; d <= dim; d++) {
+              const ds = DateUtil.fmt(y, m, d);
+              const dw = DateUtil.dow(ds);
+              if (dw !== 0 && dw !== 6 && KR_HOLIDAYS.has(ds)) cnt++;
+            }
+            return cnt;
+          },
+          monthBonus(y, m) {
+            const key = `${y}-${DateUtil.pad(m)}`;
+            const dim = DateUtil.daysInMonth(y, m);
+            let totalHours = 0;
+            for (let d = 1; d <= dim; d++) {
+              totalHours += this.dayHours(DateUtil.fmt(y, m, d));
+            }
+            const autoHol = this.autoHolidays(y, m);
+            const hasOverride = Object.prototype.hasOwnProperty.call(state.holidayOverrides, key);
+            const holidays = hasOverride ? state.holidayOverrides[key] : autoHol;
+            const achieved = (totalHours + 8 * holidays) > ((dim / 7) * 40);
+            return { key, holidays, achieved };
           },
           remainingShifts() {
             const dis = this.dischargeDate();
-            let cur = todayStr < state.profile.enlistDate ? state.profile.enlistDate : todayStr;
+            const cur = todayStr < state.profile.enlistDate ? state.profile.enlistDate : todayStr;
             let day = 0, night = 0;
             if (cur > dis) return { day: 0, night: 0 };
-            const total = DU.diff(cur, dis);
+            const total = DateUtil.diff(cur, dis);
             for (let i = 0; i <= total; i++) {
-              const ds = DU.addDays(cur, i);
-              const rec = state.records[ds];
-              if (rec && rec.leave) continue;
+              const ds = DateUtil.addDays(cur, i);
+              const rec = Store.rec(ds);
+              if (rec.status && ZERO_HOUR_SET.has(rec.status)) continue;
+              if (rec.status === '주지') { day++; continue; }
+              if (rec.status === '야지') { night++; continue; }
               const idx = this.shiftIdx(ds);
               if (idx === 0) day++;
               else if (idx === 1) night++;
             }
             return { day, night };
           },
-          countRangeExcluded(start, end) {
-            if (!DU.valid(start) || !DU.valid(end) || start > end) return { days: 0, day: 0, night: 0 };
-            const n = DU.diff(start, end);
-            let day = 0, night = 0;
+          countStatusStats(start, end) {
+            if (!DateUtil.valid(start) || !DateUtil.valid(end) || start > end) {
+              return { oechul: 0, yeonga: 0, posang: 0, wiro: 0, bosang: 0, oebakDays: 0, oebakPairs: 0 };
+            }
+            const n = DateUtil.diff(start, end);
+            let oechul = 0, yeonga = 0, posang = 0, wiro = 0, bosang = 0;
+            const oebakDays = [];
             for (let i = 0; i <= n; i++) {
-              const idx = this.shiftIdx(DU.addDays(start, i));
-              if (idx === 0) day++;
-              else if (idx === 1) night++;
+              const ds = DateUtil.addDays(start, i);
+              const st = state.records[ds] && state.records[ds].status;
+              if (st === '외출') oechul++;
+              else if (st === '연가') yeonga++;
+              else if (st === '포상') posang++;
+              else if (st === '위로') wiro++;
+              else if (st === '보상') bosang++;
+              else if (st === '외박') oebakDays.push(ds);
             }
-            return { days: n + 1, day, night };
+            let pairs = 0;
+            for (let i = 0; i < oebakDays.length; ) {
+              if (i + 1 < oebakDays.length && DateUtil.diff(oebakDays[i], oebakDays[i + 1]) === 1) {
+                pairs++; i += 2;
+              } else {
+                i += 1;
+              }
+            }
+            return { oechul, yeonga, posang, wiro, bosang, oebakDays: oebakDays.length, oebakPairs: pairs };
           },
-          dayHours(ds) {
-            const rec = Store.rec(ds);
-            let reg = 0;
-            if (!rec.leave) {
-              const idx = this.shiftIdx(ds);
-              if (idx === 0) reg = 10;
-              else if (idx === 1) reg = 14;
-            }
-            const sup = rec.support ? (Number(state.supportHours[rec.support]) || 0) : 0;
-            return { reg, sup, total: reg + sup };
-          },
-          autoHolidays(y, m) {
-            const dim = DU.daysInMonth(y, m);
-            let cnt = 0;
-            for (let d = 1; d <= dim; d++) {
-              const ds = DU.fmt(y, m, d);
-              const dw = DU.dow(ds);
-              if (dw !== 0 && dw !== 6 && KR_HOLIDAYS.has(ds)) cnt++;
-            }
-            return cnt;
-          },
-          monthReward(y, m) {
-            const key = `${y}-${DU.pad(m)}`;
-            const dim = DU.daysInMonth(y, m);
-            let regH = 0, supH = 0;
-            for (let d = 1; d <= dim; d++) {
-              const h = this.dayHours(DU.fmt(y, m, d));
-              regH += h.reg; supH += h.sup;
-            }
-            const workH = regH + supH;
-            const autoHol = this.autoHolidays(y, m);
-            const hasOverride = Object.prototype.hasOwnProperty.call(state.holidayOverrides, key);
-            const hol = hasOverride ? state.holidayOverrides[key] : autoHol;
-            const totalScore = workH + 8 * hol;
-            const threshold = (dim / 7) * 40;
-            const achieved = totalScore > threshold;
-            return { key, dim, regH, supH, workH, hol, autoHol, hasOverride, totalScore, threshold, achieved, diff: totalScore - threshold };
+          regularLeavePhases() {
+            const cfg = this.branchCfg();
+            const en = state.profile.enlistDate;
+            const dis = this.dischargeDate();
+            let offset = 0;
+            let totalUsed = 0;
+            const phases = cfg.phases.map((months, i) => {
+              const st = DateUtil.addMonths(en, offset);
+              offset += months;
+              const rawEnd = DateUtil.addDays(DateUtil.addMonths(en, offset), -1);
+              const end = (i === cfg.phases.length - 1 || rawEnd > dis) ? dis : rawEnd;
+              const used = this.countStatusStats(st, end).yeonga;
+              totalUsed += used;
+              const lim = PHASE_LIMITS[i];
+              let status = '적정', badgeCls = 'badge-ok';
+              if (used < lim.min) { status = '미달'; badgeCls = 'badge-warn'; }
+              else if (used > lim.max) { status = '초과'; badgeCls = 'badge-bad'; }
+              return { idx: i + 1, months, start: st, end, used, min: lim.min, max: lim.max, status, badgeCls };
+            });
+            return { totalQuota: cfg.totalLeave, totalUsed, remaining: cfg.totalLeave - totalUsed, phases };
           },
           quarters() {
             const edu = state.profile.eduDate;
             const dis = this.dischargeDate();
             const list = [];
             for (let i = 0; i < 8; i++) {
-              const st = DU.addMonths(edu, i * 3);
+              const st = DateUtil.addMonths(edu, i * 3);
               if (st > dis) break;
-              const rawEnd = DU.addDays(DU.addMonths(edu, (i + 1) * 3), -1);
+              const rawEnd = DateUtil.addDays(DateUtil.addMonths(edu, (i + 1) * 3), -1);
               const end = rawEnd > dis ? dis : rawEnd;
-              const subs = [];
-              for (let s = 0; s < 3; s++) {
-                const sst = DU.addMonths(edu, i * 3 + s);
-                if (sst > end) break;
-                const sRawEnd = DU.addDays(DU.addMonths(edu, i * 3 + s + 1), -1);
-                const send = sRawEnd > end ? end : sRawEnd;
-                subs.push({ idx: s + 1, start: sst, end: send });
-              }
-              list.push({ idx: i + 1, start: st, end, subs });
+              list.push({ idx: i + 1, start: st, end });
             }
             return list;
           },
@@ -822,50 +886,38 @@
             const dis = this.dischargeDate();
             const list = [];
             for (let i = 0; i < 20; i++) {
-              const st = DU.addDays(edu, i * 42);
+              const st = DateUtil.addDays(edu, i * 42);
               if (st > dis) break;
-              const rawEnd = DU.addDays(st, 41);
+              const rawEnd = DateUtil.addDays(st, 41);
               const end = rawEnd > dis ? dis : rawEnd;
               list.push({ idx: i + 1, start: st, end });
             }
             return list;
           },
-          countLeaveStats(start, end) {
-            const n = DU.diff(start, end);
-            let jeong = 0, iloe = 0, hyuga = 0;
-            const oebakDays = [];
-            for (let i = 0; i <= n; i++) {
-              const ds = DU.addDays(start, i);
-              const lv = state.records[ds] && state.records[ds].leave;
-              if (lv === '정외') jeong++;
-              else if (lv === '일외') iloe++;
-              else if (lv === '휴가') hyuga++;
-              else if (lv === '외박') oebakDays.push(ds);
-            }
-            // Count consecutive 2-day pairs for 외박 (1박2일)
-            let pairs = 0, singles = 0;
-            for (let i = 0; i < oebakDays.length; ) {
-              if (i + 1 < oebakDays.length && DU.diff(oebakDays[i], oebakDays[i + 1]) === 1) {
-                pairs++; i += 2;
-              } else {
-                singles++; i += 1;
-              }
-            }
-            return { jeong, iloe, hyuga, oebakDays: oebakDays.length, oebakPairs: pairs, oebakSingles: singles };
-          },
-          countEvent(evName, start, end) {
-            if (!start || !end || start > end) return 0;
-            const n = DU.diff(start, end);
-            let c = 0;
-            for (let i = 0; i <= n; i++) {
-              const r = state.records[DU.addDays(start, i)];
-              if (r && Array.isArray(r.events) && r.events.includes(evName)) c++;
-            }
-            return c;
+          eventDates(evName) {
+            const dates = [];
+            Object.keys(state.records).forEach((ds) => {
+              const r = state.records[ds];
+              if (r && Array.isArray(r.events) && r.events.includes(evName)) dates.push(ds);
+            });
+            return dates.sort();
           }
         };
 
-        /* Toast & Confirm */
+        /* Helpers: Theme, Toast, Confirm */
+        const applyTheme = (theme) => {
+          const t = theme === 'dark' ? 'dark' : 'light';
+          state.theme = t;
+          document.documentElement.dataset.theme = t;
+          try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+          const meta = $('metaThemeColor');
+          if (meta) meta.setAttribute('content', t === 'dark' ? '#121614' : '#1E5631');
+          const icon = t === 'dark'
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>주간</span>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>야간</span>';
+          document.querySelectorAll('[data-theme-btn]').forEach((btn) => { btn.innerHTML = icon; });
+        };
+
         const toast = (msg) => {
           const el = $('toast');
           if (!el) return;
@@ -874,61 +926,96 @@
           clearTimeout(ui.toastTimer);
           ui.toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
         };
+
         const askConfirm = (msg, cb) => {
           ui.confirmCb = cb;
           $('confirmMsg').textContent = msg;
           $('confirmModal').classList.remove('hidden');
         };
 
-        /* Renderers */
+        const statusBadgeCls = (st, shiftIdx) => {
+          if (!st) return SHIFT_CLS[shiftIdx];
+          if (st === '대기') return 'b-wait';
+          if (SUP_SET.has(st)) return 'b-sup';
+          return 'b-leave';
+        };
+
+        /* 4. Render */
         const Render = {
           all() {
             this.nav();
             if (ui.tab === 'home') this.home();
             else if (ui.tab === 'calendar') this.calendar();
             else if (ui.tab === 'leave') this.leave();
-            else if (ui.tab === 'reward') this.reward();
             else if (ui.tab === 'settings') this.settings();
-            this.stampDock();
           },
           nav() {
             document.querySelectorAll('.bnav-btn').forEach((b) => {
               b.classList.toggle('active', b.dataset.tab === ui.tab);
             });
-            ['home','calendar','leave','reward','settings'].forEach((t) => {
+            ['home','calendar','leave','settings'].forEach((t) => {
               const el = $(`tab-${t}`);
               if (el) el.classList.toggle('hidden', t !== ui.tab);
             });
           },
           livePct() {
             safeRun(() => {
+              const now = Date.now();
               const el = $('livePctText');
               const bar = $('livePctBar');
-              if (!el) return;
-              const en = DU.parse(state.profile.enlistDate);
-              const dis = DU.parse(Calc.dischargeDate());
-              if (!en || !dis) return;
-              const startMs = en.getTime() - 9 * 3600000;
-              const endMs = dis.getTime() + 15 * 3600000;
-              const pct = Math.max(0, Math.min(100, ((Date.now() - startMs) / (endMs - startMs)) * 100));
-              el.textContent = `${pct.toFixed(5)}%`;
-              if (bar) bar.style.width = `${pct.toFixed(3)}%`;
+              if (el) {
+                const en = DateUtil.parse(state.profile.enlistDate);
+                const dis = DateUtil.parse(Calc.dischargeDate());
+                if (en && dis) {
+                  const startMs = en.getTime() - 9 * 3600000;
+                  const endMs = dis.getTime() + 15 * 3600000;
+                  const pct = Math.max(0, Math.min(100, ((now - startMs) / (endMs - startMs)) * 100));
+                  el.textContent = `${pct.toFixed(4)}%`;
+                  if (bar) bar.style.width = `${pct.toFixed(3)}%`;
+                }
+              }
+              const rEl = $('nextRankPctText');
+              const rBar = $('nextRankPctBar');
+              if (rEl) {
+                const rk = Calc.rankInfo(todayStr);
+                if (rk.startDate && rk.nextDate) {
+                  const rStart = DateUtil.parse(rk.startDate);
+                  const rEnd = DateUtil.parse(rk.nextDate);
+                  if (rStart && rEnd) {
+                    const rStartMs = rStart.getTime() - 9 * 3600000;
+                    const rEndMs = rk.nextRank === '민간인'
+                      ? rEnd.getTime() + 15 * 3600000
+                      : rEnd.getTime() - 9 * 3600000;
+                    const rPct = rEndMs > rStartMs
+                      ? Math.max(0, Math.min(100, ((now - rStartMs) / (rEndMs - rStartMs)) * 100))
+                      : 100;
+                    rEl.textContent = `${rPct.toFixed(2)}%`;
+                    if (rBar) rBar.style.width = `${rPct.toFixed(2)}%`;
+                  }
+                }
+              }
             });
           },
           home() {
             safeRun(() => {
               const dis = Calc.dischargeDate();
-              const dday = DU.diff(todayStr, dis);
+              const dday = DateUtil.diff(todayStr, dis);
               const rk = Calc.rankInfo(todayStr);
               const rem = Calc.remainingShifts();
-              const totalDays = DU.diff(state.profile.enlistDate, dis) + 1;
-              const servedDays = Math.max(0, Math.min(totalDays, DU.diff(state.profile.enlistDate, todayStr) + 1));
-              const nextDiff = rk.nextDate ? DU.diff(todayStr, rk.nextDate) : null;
+              const totalDays = Math.max(1, DateUtil.diff(state.profile.enlistDate, dis) + 1);
+              const servedDays = Math.max(0, Math.min(totalDays, DateUtil.diff(state.profile.enlistDate, todayStr) + 1));
+              const nextDiff = rk.nextDate ? DateUtil.diff(todayStr, rk.nextDate) : null;
 
-              const todayEv = Store.rec(todayStr).events;
-              const tomEv = Store.rec(DU.addDays(todayStr, 1)).events;
+              const todayRec = Store.rec(todayStr);
+              const todaySIdx = Calc.shiftIdx(todayStr);
+              const todayShiftLabel = todayRec.status || SHIFTS[todaySIdx];
+              const todayCls = statusBadgeCls(todayRec.status, todaySIdx);
+
+              const todayEv = todayRec.events;
+              const tomEv = Store.rec(DateUtil.addDays(todayStr, 1)).events;
               const upcomingHtml = (todayEv.length || tomEv.length) ? `
                 <div class="sec">
+                  <div class="sec-title"><span>예정된 부대 이벤트</span></div>
                   ${todayEv.length ? `<div class="row"><span class="xs fw7 accent">오늘 예정</span><span class="sm fw6">${esc(todayEv.join(' · '))}</span></div>` : ''}
                   ${tomEv.length ? `<div class="row"><span class="xs fw7 muted">내일 예정</span><span class="sm fw6">${esc(tomEv.join(' · '))}</span></div>` : ''}
                 </div>
@@ -943,22 +1030,38 @@
                     </div>
                     <div style="text-align:right;">
                       <div class="xs muted">복무율</div>
-                      <div id="livePctText" class="lg fw7 accent">0.00000%</div>
+                      <div id="livePctText" class="lg fw7 accent">0.0000%</div>
                     </div>
                   </div>
-                  <div class="pbar" style="margin-bottom:12px;"><div id="livePctBar" class="pbar-fill" style="width:0%"></div></div>
-                  <div class="row">
-                    <span class="xs muted">다음 진급 (${esc(rk.nextRank || '-')})</span>
-                    <span class="sm fw6">${rk.nextDate ? `${DU.short(rk.nextDate)} · D-${Math.max(0, nextDiff)}` : '-'}</span>
+                  <div class="pbar" style="margin-bottom:14px;"><div id="livePctBar" class="pbar-fill" style="width:0%"></div></div>
+                  <div class="row" style="display:block;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                      <span class="xs muted">다음 계급 (${esc(rk.nextRank || '-')})</span>
+                      <span class="sm fw6">${rk.nextDate ? `${DateUtil.short(rk.nextDate)} · D-${Math.max(0, nextDiff)}` : '-'}${rk.startDate && rk.nextDate ? `<span id="nextRankPctText" class="xs fw7 accent" style="margin-left:6px;">0.00%</span>` : ''}</span>
+                    </div>
+                    ${rk.startDate && rk.nextDate ? `<div class="pbar" style="height:4px; margin-top:8px;"><div id="nextRankPctBar" class="pbar-fill" style="width:0%"></div></div>` : ''}
                   </div>
                   <div class="row">
                     <span class="xs muted">복무일</span>
                     <span class="sm fw6">${servedDays} / ${totalDays}일</span>
                   </div>
+                  <div class="row">
+                    <span class="xs muted">전역일</span>
+                    <span class="sm fw7 accent">${DateUtil.short(dis)}</span>
+                  </div>
+                </div>
+                <div class="sec">
+                  <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <div>
+                      <div class="xs muted">오늘 근무 (${DateUtil.kor(todayStr)})</div>
+                      <div class="md fw7" style="margin-top:4px;">${esc(todayShiftLabel)}</div>
+                    </div>
+                    <span class="tag ${todayCls}">${esc(todayShiftLabel)}</span>
+                  </div>
                 </div>
                 ${upcomingHtml}
                 <div class="sec">
-                  <div class="sec-title"><span>남은 근무</span><span class="xs muted">출타·열외·대기 제외</span></div>
+                  <div class="sec-title"><span>남은 근무</span></div>
                   <div class="grid2">
                     <div class="stat-box">
                       <div class="xs muted">남은 주간</div>
@@ -970,13 +1073,6 @@
                     </div>
                   </div>
                 </div>
-                <div class="sec">
-                  <div class="sec-title"><span>주요 일자</span></div>
-                  <div class="row"><span class="sm muted">입대일</span><span class="sm fw6">${DU.short(state.profile.enlistDate)}</span></div>
-                  <div class="row"><span class="sm muted">교육단 전입일</span><span class="sm fw6">${DU.short(state.profile.eduDate)}</span></div>
-                  <div class="row"><span class="sm muted">자대 전입일</span><span class="sm fw6">${DU.short(state.profile.unitDate)}</span></div>
-                  <div class="row"><span class="sm muted">전역일</span><span class="sm fw7 accent">${DU.short(dis)}</span></div>
-                </div>
               `;
               this.livePct();
             });
@@ -984,80 +1080,55 @@
           calendar() {
             safeRun(() => {
               const y = ui.calY, m = ui.calM;
-              const dim = DU.daysInMonth(y, m);
-              const firstDow = DU.dow(DU.fmt(y, m, 1));
-              const trailing = (7 - ((firstDow + dim) % 7)) % 7;
+              const dim = DateUtil.daysInMonth(y, m);
+              const firstDow = DateUtil.dow(DateUtil.fmt(y, m, 1));
+              const totalCells = Math.ceil((firstDow + dim) / 7) * 7;
+              const lastRowStart = totalCells - 7;
+              const bonus = Calc.monthBonus(y, m);
 
-              let sumDay = 0, sumNight = 0, sumLeave = 0, sumSup = 0;
               const cells = [];
-              for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-cell empty"></div>');
-
-              for (let d = 1; d <= dim; d++) {
-                const ds = DU.fmt(y, m, d);
-                const dw = (firstDow + d - 1) % 7;
+              for (let idx = 0; idx < totalCells; idx++) {
+                const isLastRow = idx >= lastRowStart;
+                const d = idx - firstDow + 1;
+                if (d < 1 || d > dim) {
+                  cells.push(`<div class="cal-cell empty ${isLastRow ? 'last-row' : ''}"></div>`);
+                  continue;
+                }
+                const ds = DateUtil.fmt(y, m, d);
+                const dw = idx % 7;
                 const sIdx = Calc.shiftIdx(ds);
                 const rec = Store.rec(ds);
-
-                if (rec.leave) {
-                  if (rec.leave !== '대기') sumLeave++;
-                } else if (sIdx === 0) sumDay++;
-                else if (sIdx === 1) sumNight++;
-                if (rec.support) sumSup++;
-
                 const numCls = ds === todayStr ? 'today' : (dw === 0 ? 'sun' : (dw === 6 ? 'sat' : ''));
-                const topBar = rec.leave
-                  ? `<div class="cal-bar ${rec.leave === '대기' ? 'b-wait' : 'b-leave'}">${esc(rec.leave)}</div>`
-                  : `<div class="cal-bar ${SHIFT_CLS[sIdx]}">${SHIFTS[sIdx]}</div>`;
-
-                let subBar = '';
-                if (rec.support) subBar = `<div class="cal-bar b-sup">+${esc(rec.support)}</div>`;
-                else if (rec.events.length) {
-                  const lbl = rec.events.length > 1 ? `${rec.events[0]}+${rec.events.length - 1}` : rec.events[0];
-                  subBar = `<div class="cal-bar b-ev">${esc(lbl)}</div>`;
-                }
+                const topLabel = rec.status || SHIFTS[sIdx];
+                const topCls = statusBadgeCls(rec.status, sIdx);
 
                 cells.push(`
-                  <div class="cal-cell ${ds === ui.selDate ? 'selected' : ''}" data-action="cal-tap" data-date="${ds}">
+                  <div class="cal-cell ${ds === ui.selDate ? 'selected' : ''} ${isLastRow ? 'last-row' : ''}" data-action="cal-tap" data-date="${ds}">
                     <div class="cal-day-row">
                       <span class="cal-num ${numCls}">${d}</span>
-                      ${rec.memo ? '<span class="cal-dot"></span>' : ''}
+                      ${rec.events.length ? '<span class="cal-ev-dot"></span>' : ''}
                     </div>
-                    ${topBar}
-                    ${subBar}
+                    <div class="cal-bar ${topCls}">${esc(topLabel)}</div>
                   </div>
                 `);
               }
-              for (let i = 0; i < trailing; i++) cells.push('<div class="cal-cell empty"></div>');
 
-              // Selected date agenda
               const selRec = Store.rec(ui.selDate);
-              const selShift = Calc.shiftName(ui.selDate);
-              const tags = [];
-              const selTagCls = selRec.leave
-                ? (selRec.leave === '대기' ? 'b-wait' : 'b-leave')
-                : SHIFT_CLS[Calc.shiftIdx(ui.selDate)];
-              tags.push(`<span class="tag ${selTagCls}">${esc(selRec.leave ? `${selRec.leave} (${selShift} 제외)` : selShift)}</span>`);
-              if (selRec.support) tags.push(`<span class="tag b-sup">+${esc(selRec.support)}</span>`);
-              selRec.events.forEach((ev) => tags.push(`<span class="tag b-ev">${esc(ev)}</span>`));
+              const selIdx = Calc.shiftIdx(ui.selDate);
+              const selLabel = selRec.status || SHIFTS[selIdx];
+              const selCls = statusBadgeCls(selRec.status, selIdx);
 
-              // Unit event status (moved from Home)
-              const wk = DU.weekRange(todayStr);
-              const curY = parseInt(todayStr.slice(0,4),10), curM = parseInt(todayStr.slice(5,7),10);
-              const moStart = DU.fmt(curY, curM, 1), moEnd = DU.fmt(curY, curM, DU.daysInMonth(curY, curM));
-              const qs = Calc.quarters();
-              const curQ = qs.find((q) => todayStr >= q.start && todayStr <= q.end) || qs[0];
-              const qSt = curQ ? curQ.start : moStart, qEn = curQ ? curQ.end : moEnd;
-
-              const jjg = Calc.countEvent('주정교', wk.start, wk.end);
-              const jjp = Calc.countEvent('정전평', moStart, moEnd);
-              const bsj = Calc.countEvent('병생지', moStart, moEnd);
-              const pri = Calc.countEvent('PRI', qSt, qEn);
-              const shot = Calc.countEvent('사격', qSt, qEn);
-              const phy = Calc.countEvent('체측', qSt, qEn);
-
-              const refTransfer = state.profile.unitDate || state.profile.eduDate;
-              const phyStartMonth = DU.addMonths(refTransfer.slice(0, 7) + '-01', 1);
-              const phyApplicable = todayStr >= phyStartMonth;
+              const quickPadHtml = ui.stampOn ? `
+                <div class="stamp-panel">
+                  <div class="stamp-head">
+                    <span class="xs fw7 accent">빠른 입력 (항목 선택 후 날짜 탭)</span>
+                    <button type="button" class="xs fw6 muted" data-action="toggle-stamp">닫기</button>
+                  </div>
+                  <div class="stamp-grid">
+                    ${QUICK_ITEMS.map((v) => `<button type="button" class="stamp-btn ${ui.stampVal === v ? 'active' : ''}" data-action="stamp-pick" data-val="${esc(v)}">${esc(v)}</button>`).join('')}
+                  </div>
+                </div>
+              ` : '';
 
               $('tab-calendar').innerHTML = `
                 <div class="cal-head">
@@ -1066,107 +1137,65 @@
                     <button type="button" class="cal-month-btn" data-action="open-ym">${y}년 ${m}월</button>
                     <button type="button" class="cal-icon-btn" data-action="cal-next" aria-label="다음 달">&rsaquo;</button>
                   </div>
-                  <div class="cal-tools">
-                    <button type="button" class="cal-tool-btn" data-action="cal-today">오늘</button>
-                    <button type="button" class="cal-tool-btn ${ui.stampOn ? 'active' : ''}" data-action="toggle-stamp">빠른 입력</button>
-                  </div>
+                  <button type="button" class="btn btn-sm" data-action="cal-today">오늘</button>
                 </div>
-                <div class="cal-summary">
-                  <div><span class="muted">주간</span> <strong class="fw7">${sumDay}</strong></div>
-                  <div><span class="muted">야간</span> <strong class="fw7">${sumNight}</strong></div>
-                  <div><span class="muted">출타</span> <strong class="fw7">${sumLeave}</strong></div>
-                  <div><span class="muted">지원</span> <strong class="fw7">${sumSup}</strong></div>
+                <div class="cal-bonus-bar">
+                  <span class="bonus-pill ${bonus.achieved ? 'ok' : 'no'}">${bonus.achieved ? '보상 달성' : '보상 미달'}</span>
+                  <div class="hol-stepper">
+                    <span class="xs fw6 muted">공휴일</span>
+                    <button type="button" class="step-btn" data-action="hol-step" data-d="-1" aria-label="공휴일 감소">-</button>
+                    <span class="sm fw7" style="min-width:28px; text-align:center;">${bonus.holidays}일</span>
+                    <button type="button" class="step-btn" data-action="hol-step" data-d="1" aria-label="공휴일 증가">+</button>
+                  </div>
                 </div>
                 <div class="cal-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
                 <div id="calGrid" class="cal-grid">${cells.join('')}</div>
-                <div class="agenda" data-action="open-sheet">
-                  <div style="min-width:0; flex:1;">
-                    <div class="sm fw7" style="margin-bottom:5px;">${DU.kor(ui.selDate)}</div>
-                    <div style="display:flex; flex-wrap:wrap; gap:4px;">${tags.join('')}</div>
-                    ${selRec.memo ? `<div class="xs muted" style="margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(selRec.memo)}</div>` : ''}
+                <div class="agenda">
+                  <div class="agenda-top">
+                    <div style="min-width:0;">
+                      <div class="sm fw7">${DateUtil.kor(ui.selDate)}</div>
+                      ${selRec.events.length ? `<div class="xs muted" style="margin-top:2px;">${esc(selRec.events.join(' · '))}</div>` : ''}
+                      ${selRec.memo ? `<div class="xs muted" style="margin-top:2px;">${esc(selRec.memo)}</div>` : ''}
+                    </div>
+                    <span class="tag ${selCls}">${esc(selLabel)}</span>
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm" data-action="open-sheet">편집</button>
-                </div>
-                <div class="sec">
-                  <div class="sec-title">
-                    <span>부대 이벤트 현황</span>
-                    <span class="xs muted">${curQ ? `${curQ.idx}분기 (${DU.short(qSt)}~${DU.short(qEn)})` : ''}</span>
+                  <div class="agenda-actions">
+                    <button type="button" class="btn btn-primary btn-sm" data-action="open-day-sheet">하루 편집</button>
+                    <button type="button" class="btn btn-sm" data-action="open-range-sheet">기간 등록</button>
+                    <button type="button" class="btn btn-sm ${ui.stampOn ? 'btn-primary' : ''}" data-action="toggle-stamp">빠른 입력</button>
                   </div>
-                  <div class="row"><span class="sm"><span class="xs muted" style="margin-right:8px;">이번 주</span>주정교</span><span class="sm fw7 ${jjg>=1?'accent':'muted'}">${jjg} / 1</span></div>
-                  <div class="row"><span class="sm"><span class="xs muted" style="margin-right:8px;">이번 달</span>정전평</span><span class="sm fw7 ${jjp>=1?'accent':'muted'}">${jjp} / 1</span></div>
-                  <div class="row"><span class="sm"><span class="xs muted" style="margin-right:8px;">이번 달</span>병생지</span><span class="sm fw7 ${bsj>=2?'accent':'muted'}">${bsj} / 2</span></div>
-                  <div class="row"><span class="sm"><span class="xs muted" style="margin-right:8px;">분기</span>사격 <span class="xs muted">(PRI ${pri>=1?'완료':'미이수'})</span></span><span class="sm fw7 ${shot>=1?'accent':'muted'}">${shot} / 1</span></div>
-                  <div class="row"><span class="sm"><span class="xs muted" style="margin-right:8px;">분기</span>체측 <span class="xs muted">${phyApplicable ? '' : '(전입 익월부터)'}</span></span><span class="sm fw7 ${phy>=1?'accent':'muted'}">${phy} / 1</span></div>
                 </div>
-                ${ui.stampOn ? '<div style="height:128px;"></div>' : ''}
+                ${quickPadHtml}
               `;
               bindCalSwipe();
             });
-          },
-          stampDock() {
-            const dock = $('stampDock');
-            if (!dock) return;
-            if (ui.tab !== 'calendar' || !ui.stampOn) {
-              dock.classList.add('hidden');
-              return;
-            }
-            dock.classList.remove('hidden');
-            const isShift = ui.stampMode === 'shift';
-            const items = isShift
-              ? [...LEAVES, ...SUPPORTS, '지우기']
-              : [...EVENTS, '지우기'];
-            dock.innerHTML = `
-              <div class="stamp-tabs">
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="cal-tool-btn ${isShift ? 'active' : ''}" data-action="stamp-mode" data-mode="shift">출타·지원</button>
-                  <button type="button" class="cal-tool-btn ${!isShift ? 'active' : ''}" data-action="stamp-mode" data-mode="event">이벤트</button>
-                </div>
-                <button type="button" class="xs fw6 muted" data-action="toggle-stamp">닫기</button>
-              </div>
-              <div class="stamp-grid ${isShift ? '' : 'ev'}">
-                ${items.map((v) => `<button type="button" class="stamp-btn ${ui.stampVal === v ? 'active' : ''}" data-action="stamp-pick" data-val="${esc(v)}">${esc(v)}</button>`).join('')}
-              </div>
-            `;
           },
           sheet() {
             safeRun(() => {
               if (!ui.sheetOpen) return;
               const rec = Store.rec(ui.selDate);
               const shiftName = Calc.shiftName(ui.selDate);
-              const isDay = ui.sheetTab === 'day';
 
-              let body = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                  <div class="md fw7">${DU.kor(ui.selDate)} · ${esc(shiftName)}</div>
-                  <button type="button" class="xs fw6 muted" data-action="close-sheet">닫기</button>
-                </div>
-                <div class="seg">
-                  <button type="button" class="seg-btn ${isDay ? 'active' : ''}" data-action="sheet-tab" data-st="day">하루 편집</button>
-                  <button type="button" class="seg-btn ${!isDay ? 'active' : ''}" data-action="sheet-tab" data-st="range">기간 등록</button>
-                </div>
-              `;
-
-              if (isDay) {
-                body += `
+              if (ui.sheetMode === 'day') {
+                const curStatus = rec.status || '정규';
+                $('editSheetBody').innerHTML = `
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <div class="md fw7">${DateUtil.kor(ui.selDate)} · ${esc(shiftName)}</div>
+                    <button type="button" class="xs fw6 muted" data-action="close-sheet" style="min-height:36px; padding:0 6px;">닫기</button>
+                  </div>
                   <div style="margin-bottom:14px;">
-                    <div class="xs fw6 muted" style="margin-bottom:6px;">출타 · 열외</div>
+                    <div class="xs fw6 muted" style="margin-bottom:6px;">근무 · 출타 · 지원 상태</div>
                     <div class="chip-wrap">
-                      ${LEAVES.map((lv) => `<button type="button" class="chip ${rec.leave === lv ? 'active' : ''}" data-action="day-leave" data-val="${lv}">${lv}</button>`).join('')}
+                      ${DAY_STATUS_LIST.map((st) => `<button type="button" class="chip ${curStatus === st ? 'active' : ''}" data-action="day-status" data-val="${st}">${st}</button>`).join('')}
                     </div>
                   </div>
                   <div style="margin-bottom:14px;">
-                    <div class="xs fw6 muted" style="margin-bottom:6px;">지원근무</div>
+                    <div class="xs fw6 muted" style="margin-bottom:6px;">부대 이벤트</div>
                     <div class="chip-wrap">
-                      ${SUPPORTS.map((sp) => `<button type="button" class="chip ${rec.support === sp ? 'active' : ''}" data-action="day-sup" data-val="${sp}">${sp}</button>`).join('')}
+                      ${UNIT_EVENTS.map((ev) => `<button type="button" class="chip ${rec.events.includes(ev) ? 'active' : ''}" data-action="day-ev" data-val="${esc(ev)}">${esc(ev)}</button>`).join('')}
                     </div>
                   </div>
-                  <div style="margin-bottom:14px;">
-                    <div class="xs fw6 muted" style="margin-bottom:6px;">부대 이벤트 (중복 선택)</div>
-                    <div class="chip-wrap">
-                      ${EVENTS.map((ev) => `<button type="button" class="chip ${rec.events.includes(ev) ? 'active' : ''}" data-action="day-ev" data-val="${ev}">${ev}</button>`).join('')}
-                    </div>
-                  </div>
-                  <div style="margin-bottom:14px;">
+                  <div style="margin-bottom:16px;">
                     <div class="xs fw6 muted" style="margin-bottom:6px;">메모</div>
                     <input id="dayMemoIpt" type="text" class="ipt" placeholder="메모 입력" value="${esc(rec.memo)}" data-action="day-memo" />
                   </div>
@@ -1176,9 +1205,12 @@
                   </div>
                 `;
               } else {
-                const prev = Calc.countRangeExcluded(ui.rangeStart, ui.rangeEnd);
-                body += `
-                  <div class="grid2" style="margin-bottom:12px;">
+                $('editSheetBody').innerHTML = `
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <div class="md fw7">기간 등록</div>
+                    <button type="button" class="xs fw6 muted" data-action="close-sheet" style="min-height:36px; padding:0 6px;">닫기</button>
+                  </div>
+                  <div class="grid2" style="margin-bottom:14px;">
                     <div>
                       <div class="xs muted" style="margin-bottom:4px;">시작일</div>
                       <input id="rngStart" type="date" class="ipt" value="${ui.rangeStart}" data-action="rng-change" />
@@ -1188,136 +1220,107 @@
                       <input id="rngEnd" type="date" class="ipt" value="${ui.rangeEnd}" data-action="rng-change" />
                     </div>
                   </div>
-                  <div style="margin-bottom:12px;">
+                  <div style="margin-bottom:16px;">
                     <div class="xs muted" style="margin-bottom:6px;">유형</div>
                     <div class="chip-wrap">
-                      ${['휴가','외박','열외','대기'].map((lv) => `<button type="button" class="chip ${ui.rangeLeave === lv ? 'active' : ''}" data-action="rng-leave" data-val="${lv}">${lv}</button>`).join('')}
+                      ${['연가','포상','위로','보상','외박','외출','조퇴','열외','대기','정규'].map((st) => `<button type="button" class="chip ${ui.rangeStatus === st ? 'active' : ''}" data-action="rng-status" data-val="${st}">${st}</button>`).join('')}
                     </div>
-                  </div>
-                  <div style="margin-bottom:12px;">
-                    <div class="xs muted" style="margin-bottom:6px;">빠른 기간</div>
-                    <div class="chip-wrap">
-                      <button type="button" class="chip" data-action="rng-preset" data-days="2">1박2일</button>
-                      <button type="button" class="chip" data-action="rng-preset" data-days="3">비-주-야 (2박3일)</button>
-                      <button type="button" class="chip" data-action="rng-preset" data-days="5">야-비-비-주-야 (4박5일)</button>
-                      <button type="button" class="chip" data-action="rng-preset" data-days="6">주-야-비-비-주-야 (5박6일)</button>
-                    </div>
-                  </div>
-                  <div class="stat-box" style="margin-bottom:14px;">
-                    <div class="xs muted">선택 기간 (${prev.days}일) 제외 근무</div>
-                    <div class="sm fw7" style="margin-top:3px;">주간 ${prev.day}회 · 야간 ${prev.night}회 제외</div>
                   </div>
                   <button type="button" class="btn btn-primary btn-full" data-action="rng-apply">기간 적용</button>
                 `;
               }
-              $('editSheetBody').innerHTML = body;
             });
           },
           leave() {
             safeRun(() => {
               const br = state.profile.branch;
-              const ilStart = DU.fmt(ui.iloeY, ui.iloeM, 1);
-              const ilEnd = DU.fmt(ui.iloeY, ui.iloeM, DU.daysInMonth(ui.iloeY, ui.iloeM));
-              const ilCnt = Calc.countLeaveStats(ilStart, ilEnd).iloe;
-
-              let branchHtml = '';
-              if (br === '육군' || br === '해병') {
-                const qs = Calc.quarters();
-                const qHtml = qs.map((q) => {
-                  const st = Calc.countLeaveStats(q.start, q.end);
-                  const subHtml = q.subs.map((sb) => {
-                    const sst = Calc.countLeaveStats(sb.start, sb.end);
-                    return `<div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); padding:3px 0;">
-                      <span>${sb.idx}개월차 (${DU.short(sb.start)}~${DU.short(sb.end)})</span>
-                      <span>정외 ${sst.jeong} · 외박 ${sst.oebakDays}일</span>
-                    </div>`;
-                  }).join('');
-                  return `
-                    <div style="padding:12px 0; border-bottom:1px solid var(--line);">
-                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span class="sm fw7">${q.idx}분기 <span class="xs muted fw6">${DU.short(q.start)}~${DU.short(q.end)}</span></span>
-                        <span class="xs fw7 accent">정외 ${st.jeong}/2 · 외박 ${st.oebakPairs}/1회${st.oebakSingles ? ` (+단독 ${st.oebakSingles}일)` : ''}</span>
-                      </div>
-                      ${subHtml}
-                    </div>
-                  `;
-                }).join('');
-
-                branchHtml += `
-                  <div class="sec">
-                    <div class="sec-title"><span>분기별 출출박</span><span class="xs muted">정외 2회 · 외박 1박2일</span></div>
-                    ${qHtml || '<div class="sm muted">분기 정보 없음</div>'}
-                  </div>
-                `;
-
-                if (br === '육군') {
-                  const en = state.profile.enlistDate;
-                  const dis = Calc.dischargeDate();
-                  const yeongaQuotas = [6, 7, 11];
-                  const ygHtml = yeongaQuotas.map((qVal, i) => {
-                    const st = DU.addMonths(en, i * 6);
-                    const rawEn = DU.addDays(DU.addMonths(en, (i + 1) * 6), -1);
-                    const end = rawEn > dis ? dis : rawEn;
-                    const used = Calc.countLeaveStats(st, end).hyuga;
-                    return `<div class="row">
-                      <div><div class="sm fw6">${i + 1}차 연가</div><div class="xs muted">${DU.short(st)} ~ ${DU.short(end)}</div></div>
-                      <span class="sm fw7 ${used >= qVal ? 'accent' : ''}">${used} / ${qVal}일</span>
-                    </div>`;
-                  }).join('');
-
-                  branchHtml += `
-                    <div class="sec">
-                      <div class="sec-title"><span>육군 연가 (6 · 7 · 11)</span></div>
-                      ${ygHtml}
-                      <div class="row" style="margin-top:6px;">
-                        <span class="sm fw6">신병위로외박 (3박 4일)</span>
-                        <button type="button" class="btn btn-sm ${state.recruitPassUsed ? 'btn-primary' : ''}" data-action="toggle-recruit">${state.recruitPassUsed ? '사용 완료' : '미사용'}</button>
-                      </div>
-                    </div>
-                  `;
-                }
-              } else {
-                const cycles = Calc.sixWeekCycles();
-                const cHtml = cycles.map((c) => {
-                  const st = Calc.countLeaveStats(c.start, c.end);
-                  return `<div class="row">
-                    <div><div class="sm fw6">${c.idx}차 (6주)</div><div class="xs muted">${DU.short(c.start)} ~ ${DU.short(c.end)}</div></div>
-                    <span class="sm fw7 ${st.oebakDays >= 3 ? 'accent' : ''}">${st.oebakDays} / 3일 (2박3일)</span>
-                  </div>`;
-                }).join('');
-                branchHtml += `
-                  <div class="sec">
-                    <div class="sec-title"><span>${esc(br)} 6주 주기 외박</span><span class="xs muted">2박 3일 (3일)</span></div>
-                    ${cHtml}
-                  </div>
-                `;
-              }
-
-              // Reward points
-              const totalPt = state.points.reduce((a, b) => a + (Number(b.val) || 0), 0);
-              const earned = Math.floor(Math.max(0, totalPt) / 20);
-              const modPt = Math.max(0, totalPt) % 20;
-              const ptLogs = state.points.slice().reverse().slice(0, 8).map((p) => `
+              const regLeave = Calc.regularLeavePhases();
+              const phasesHtml = regLeave.phases.map((p) => `
                 <div class="row">
-                  <div><span class="sm fw6">${esc(p.reason || '상점')}</span> <span class="xs muted">${DU.short(p.date)}</span></div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="sm fw7 ${p.val >= 0 ? 'accent' : 'danger'}">${p.val > 0 ? `+${p.val}` : p.val}점</span>
-                    <button type="button" class="xs muted" data-action="pt-del" data-id="${p.id}">삭제</button>
+                  <div>
+                    <div class="sm fw6">${p.idx}차 연가 <span class="xs muted">(${p.min}~${p.max}일)</span></div>
+                    <div class="xs muted">${DateUtil.short(p.start)} ~ ${DateUtil.short(p.end)}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="sm fw7">${p.used}일</span>
+                    <span class="tag ${p.badgeCls}">${p.status}</span>
                   </div>
                 </div>
               `).join('');
 
-              // Custom leaves
+              let branchTrackerHtml = '';
+              if (br === '육군' || br === '해병대') {
+                const qs = Calc.quarters();
+                const qHtml = qs.map((q) => {
+                  const st = Calc.countStatusStats(q.start, q.end);
+                  return `
+                    <div class="row">
+                      <div>
+                        <div class="sm fw6">${q.idx}분기</div>
+                        <div class="xs muted">${DateUtil.short(q.start)} ~ ${DateUtil.short(q.end)}</div>
+                      </div>
+                      <span class="xs fw7 accent">외출 ${st.oechul}/2 · 외박 ${st.oebakPairs}/1회</span>
+                    </div>
+                  `;
+                }).join('');
+                branchTrackerHtml = `
+                  <div class="sec">
+                    <div class="sec-title"><span>분기 외출 · 외박</span></div>
+                    ${qHtml || '<div class="xs muted">분기 정보 없음</div>'}
+                    <div class="row" style="margin-top:6px;">
+                      <span class="sm fw6">신병위로외박</span>
+                      <button type="button" class="btn btn-sm ${state.recruitPassUsed ? 'btn-primary' : ''}" data-action="toggle-recruit">${state.recruitPassUsed ? '사용 완료' : '미사용'}</button>
+                    </div>
+                  </div>
+                `;
+              } else {
+                const cycles = Calc.sixWeekCycles();
+                const cHtml = cycles.map((c) => {
+                  const st = Calc.countStatusStats(c.start, c.end);
+                  return `
+                    <div class="row">
+                      <div>
+                        <div class="sm fw6">${c.idx}차 (6주)</div>
+                        <div class="xs muted">${DateUtil.short(c.start)} ~ ${DateUtil.short(c.end)}</div>
+                      </div>
+                      <span class="sm fw7 ${st.oebakDays >= 3 ? 'accent' : ''}">${st.oebakDays} / 3일</span>
+                    </div>
+                  `;
+                }).join('');
+                branchTrackerHtml = `
+                  <div class="sec">
+                    <div class="sec-title"><span>6주 주기 외박</span></div>
+                    ${cHtml || '<div class="xs muted">주기 정보 없음</div>'}
+                  </div>
+                `;
+              }
+
+              // Merit points (20 pts = 1 day)
+              const totalPt = state.points.reduce((a, b) => a + (Number(b.val) || 0), 0);
+              const earned = Math.floor(Math.max(0, totalPt) / 20);
+              const modPt = Math.max(0, totalPt) % 20;
+              const ptLogs = state.points.slice().reverse().slice(0, 6).map((p) => `
+                <div class="row">
+                  <div><span class="sm fw6">${esc(p.reason || '상점')}</span> <span class="xs muted">${DateUtil.short(p.date)}</span></div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="sm fw7 ${p.val >= 0 ? 'accent' : 'danger'}">${p.val > 0 ? `+${p.val}` : p.val}점</span>
+                    <button type="button" class="xs muted" data-action="pt-del" data-id="${p.id}" style="min-height:32px; padding:0 4px;">삭제</button>
+                  </div>
+                </div>
+              `).join('');
+
+              // Other leaves summary from calendar + manual records
+              const allStats = Calc.countStatusStats(state.profile.enlistDate, Calc.dischargeDate());
               const clHtml = state.customLeaves.map((cl) => `
                 <div class="row">
                   <div>
                     <div class="sm fw6">${esc(cl.name)}</div>
-                    <div class="xs muted">사용 ${cl.used} / 총 ${cl.total}일</div>
+                    <div class="xs muted">사용 ${cl.used} / 부여 ${cl.total}일</div>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="btn btn-sm" data-action="cl-step" data-id="${cl.id}" data-d="-1">-</button>
-                    <button type="button" class="btn btn-sm" data-action="cl-step" data-id="${cl.id}" data-d="1">+</button>
-                    <button type="button" class="xs muted" data-action="cl-del" data-id="${cl.id}" style="margin-left:4px;">삭제</button>
+                    <button type="button" class="step-btn" data-action="cl-step" data-id="${cl.id}" data-d="-1">-</button>
+                    <button type="button" class="step-btn" data-action="cl-step" data-id="${cl.id}" data-d="1">+</button>
+                    <button type="button" class="xs muted" data-action="cl-del" data-id="${cl.id}" style="min-height:36px; padding:0 4px;">삭제</button>
                   </div>
                 </div>
               `).join('');
@@ -1325,142 +1328,91 @@
               $('tab-leave').innerHTML = `
                 <div class="sec">
                   <div class="sec-title">
-                    <span>월간 일과후외출 (일외)</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <button type="button" class="cal-icon-btn" data-action="iloe-prev">&lsaquo;</button>
-                      <span class="sm fw7">${ui.iloeY}.${DU.pad(ui.iloeM)}</span>
-                      <button type="button" class="cal-icon-btn" data-action="iloe-next">&rsaquo;</button>
-                    </div>
+                    <span>정기휴가 (연가)</span>
+                    <span class="sm fw7 accent">잔여 ${regLeave.remaining} / ${regLeave.totalQuota}일</span>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span class="sm muted">이번 달 사용</span>
-                    <span class="md fw7 ${ilCnt >= 1 ? 'accent' : ''}">${ilCnt} / 1회</span>
-                  </div>
+                  ${phasesHtml}
                 </div>
-                ${branchHtml}
+                ${branchTrackerHtml}
                 <div class="sec">
                   <div class="sec-title">
-                    <span>상점 기록</span>
+                    <span>상점</span>
                     <span class="sm fw7 accent">${totalPt}점 · 포상 ${earned}일</span>
                   </div>
-                  <div class="pbar" style="margin-bottom:10px;"><div class="pbar-fill" style="width:${(modPt / 20) * 100}%"></div></div>
-                  <div class="grid4" style="margin-bottom:10px;">
-                    <button type="button" class="btn btn-sm" data-action="pt-quick" data-v="1">+1</button>
-                    <button type="button" class="btn btn-sm" data-action="pt-quick" data-v="2">+2</button>
-                    <button type="button" class="btn btn-sm" data-action="pt-quick" data-v="5">+5</button>
-                    <button type="button" class="btn btn-sm" data-action="pt-quick" data-v="-1">-1</button>
+                  <div class="pbar" style="margin-bottom:12px;"><div class="pbar-fill" style="width:${(modPt / 20) * 100}%"></div></div>
+                  <div class="grid2" style="margin-bottom:10px;">
+                    <button type="button" class="btn btn-sm" data-action="pt-quick" data-v="-1">-1점</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-action="pt-quick" data-v="1">+1점</button>
                   </div>
                   <div style="display:flex; gap:6px; margin-bottom:10px;">
-                    <input id="ptReason" type="text" class="ipt" placeholder="사유" style="flex:1; height:36px;" />
-                    <input id="ptVal" type="number" class="ipt" placeholder="점수" style="width:74px; height:36px;" />
-                    <button type="button" class="btn btn-primary btn-sm" style="height:36px;" data-action="pt-add">추가</button>
+                    <input id="ptReason" type="text" class="ipt" placeholder="사유" style="flex:1; min-height:40px;" />
+                    <input id="ptVal" type="number" class="ipt" placeholder="점수" style="width:76px; min-height:40px;" />
+                    <button type="button" class="btn btn-sm" style="min-height:40px;" data-action="pt-add">추가</button>
                   </div>
                   ${ptLogs}
                 </div>
                 <div class="sec">
-                  <div class="sec-title"><span>기타 휴가 수동 기록</span></div>
-                  <div class="chip-wrap" style="margin-bottom:8px;">
-                    ${['보상휴가','포상휴가','면회제한 위로','기타'].map((p) => `<button type="button" class="chip" data-action="cl-preset" data-val="${p}">${p}</button>`).join('')}
+                  <div class="sec-title"><span>기타 휴가</span></div>
+                  <div class="grid3" style="margin-bottom:12px;">
+                    <div class="stat-box" style="text-align:center; padding:10px;">
+                      <div class="xs muted">포상 사용</div>
+                      <div class="md fw7" style="margin-top:2px;">${allStats.posang}일</div>
+                    </div>
+                    <div class="stat-box" style="text-align:center; padding:10px;">
+                      <div class="xs muted">위로 사용</div>
+                      <div class="md fw7" style="margin-top:2px;">${allStats.wiro}일</div>
+                    </div>
+                    <div class="stat-box" style="text-align:center; padding:10px;">
+                      <div class="xs muted">보상 사용</div>
+                      <div class="md fw7" style="margin-top:2px;">${allStats.bosang}일</div>
+                    </div>
                   </div>
                   <div style="display:flex; gap:6px; margin-bottom:10px;">
-                    <input id="clName" type="text" class="ipt" placeholder="휴가명" style="flex:1; height:36px;" />
-                    <input id="clTotal" type="number" min="1" value="1" class="ipt" style="width:68px; height:36px;" />
-                    <button type="button" class="btn btn-primary btn-sm" style="height:36px;" data-action="cl-add">추가</button>
+                    <input id="clName" type="text" class="ipt" placeholder="휴가명 (예: 포상휴가)" style="flex:1; min-height:40px;" />
+                    <input id="clTotal" type="number" min="1" value="1" class="ipt" style="width:68px; min-height:40px;" />
+                    <button type="button" class="btn btn-primary btn-sm" style="min-height:40px;" data-action="cl-add">추가</button>
                   </div>
-                  ${clHtml || '<div class="xs muted">등록된 기타 휴가가 없습니다.</div>'}
-                </div>
-              `;
-            });
-          },
-          reward() {
-            safeRun(() => {
-              const y = ui.rewY, m = ui.rewM;
-              const info = Calc.monthReward(y, m);
-              const monthsHtml = Array.from({ length: 12 }, (_, i) => {
-                const mm = i + 1;
-                const mi = Calc.monthReward(y, mm);
-                return `<button type="button" class="mcell ${mi.achieved ? 'ok' : ''} ${mm === m ? 'sel' : ''}" data-action="rew-month" data-m="${mm}">
-                  <div class="xs fw7">${mm}월</div>
-                  <div class="xs ${mi.achieved ? 'accent fw7' : 'muted'}" style="margin-top:2px;">${mi.achieved ? '2일' : '-'}</div>
-                </button>`;
-              }).join('');
-
-              $('tab-reward').innerHTML = `
-                <div class="sec">
-                  <div class="sec-title">
-                    <span>${y}년 ${m}월 보상휴가</span>
-                    <span class="sm fw7 ${info.achieved ? 'accent' : 'muted'}">${info.achieved ? '보상휴가 2일 달성' : `${Math.abs(info.diff).toFixed(1)}h 부족`}</span>
-                  </div>
-                  <div class="pbar" style="margin-bottom:14px;"><div class="pbar-fill" style="width:${Math.min(100, (info.totalScore / info.threshold) * 100)}%"></div></div>
-                  <div class="row"><span class="sm muted">정규 근무</span><span class="sm fw6">${info.regH.toFixed(1)}h</span></div>
-                  <div class="row"><span class="sm muted">지원 근무</span><span class="sm fw6">${info.supH.toFixed(1)}h</span></div>
-                  <div class="row">
-                    <span class="sm muted">평일 공휴일 (×8h)</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <button type="button" class="btn btn-sm" data-action="hol-step" data-d="-1">-</button>
-                      <span class="sm fw7" style="min-width:28px; text-align:center;">${info.hol}일</span>
-                      <button type="button" class="btn btn-sm" data-action="hol-step" data-d="1">+</button>
-                      ${info.hasOverride ? '<button type="button" class="xs accent fw6" data-action="hol-reset">자동</button>' : ''}
-                    </div>
-                  </div>
-                  <div class="row"><span class="sm muted">인정 합계 / 기준</span><span class="sm fw7">${info.totalScore.toFixed(1)}h / ${info.threshold.toFixed(1)}h</span></div>
-                </div>
-                <div class="sec">
-                  <div class="sec-title">
-                    <span>연간 달성 현황</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                      <button type="button" class="cal-icon-btn" data-action="rew-yprev">&lsaquo;</button>
-                      <span class="sm fw7">${y}년</span>
-                      <button type="button" class="cal-icon-btn" data-action="rew-ynext">&rsaquo;</button>
-                    </div>
-                  </div>
-                  <div class="mgrid">${monthsHtml}</div>
+                  ${clHtml || '<div class="xs muted">수동 기록된 기타 휴가가 없습니다.</div>'}
                 </div>
               `;
             });
           },
           settings() {
             safeRun(() => {
-              const p = state.profile, c = state.cycle, sh = state.supportHours;
+              const p = state.profile, c = state.cycle;
               $('tab-settings').innerHTML = `
                 <div class="sec">
                   <div class="sec-title"><span>복무 정보</span></div>
                   <div class="row">
-                    <span class="sm muted">군별</span>
+                    <label for="stBranch" class="sm muted">군별</label>
                     <select id="stBranch" class="ipt-inline" data-action="st-save">
-                      ${['육군','해병','해군','공군'].map((b) => `<option value="${b}" ${p.branch===b?'selected':''}>${b}</option>`).join('')}
+                      ${['육군','해군','공군','해병대'].map((b) => `<option value="${b}" ${p.branch===b?'selected':''}>${b}</option>`).join('')}
                     </select>
                   </div>
-                  <div class="row"><span class="sm muted">입대일</span><input id="stEnlist" type="date" class="ipt-inline" value="${p.enlistDate}" data-action="st-save" /></div>
-                  <div class="row"><span class="sm muted">교육단 전입일</span><input id="stEdu" type="date" class="ipt-inline" value="${p.eduDate}" data-action="st-save" /></div>
-                  <div class="row"><span class="sm muted">자대 전입일</span><input id="stUnit" type="date" class="ipt-inline" value="${p.unitDate}" data-action="st-save" /></div>
-                  <div class="row"><span class="sm muted">일병 진급누락 (개월)</span><input id="stDelayIl" type="number" min="0" max="6" class="ipt-inline" style="width:72px;" value="${p.delayIl}" data-action="st-save" /></div>
-                  <div class="row"><span class="sm muted">상병 진급누락 (개월)</span><input id="stDelaySang" type="number" min="0" max="6" class="ipt-inline" style="width:72px;" value="${p.delaySang}" data-action="st-save" /></div>
+                  <div class="row"><label for="stEnlist" class="sm muted">입대일</label><input id="stEnlist" type="date" class="ipt-inline" value="${p.enlistDate}" data-action="st-save" /></div>
+                  <div class="row"><label for="stEdu" class="sm muted">교육단 전입일</label><input id="stEdu" type="date" class="ipt-inline" value="${p.eduDate}" data-action="st-save" /></div>
+                  <div class="row"><label for="stUnit" class="sm muted">자대 전입일</label><input id="stUnit" type="date" class="ipt-inline" value="${p.unitDate}" data-action="st-save" /></div>
+                  <div class="row">
+                    <label for="stOffsetIl" class="sm muted">일병→상병 조정 (개월)</label>
+                    <input id="stOffsetIl" type="number" min="-2" max="6" class="ipt-inline" style="width:76px;" value="${p.promoOffsetIl}" data-action="st-save" />
+                  </div>
+                  <div class="row">
+                    <label for="stOffsetSang" class="sm muted">상병→병장 조정 (개월)</label>
+                    <input id="stOffsetSang" type="number" min="-2" max="6" class="ipt-inline" style="width:76px;" value="${p.promoOffsetSang}" data-action="st-save" />
+                  </div>
+                  <div class="xs muted" style="padding-top:8px;">조기진급은 음수(-1), 진급누락은 양수(+1)로 입력하세요.</div>
                 </div>
                 <div class="sec">
                   <div class="sec-title"><span>4교대 기준</span></div>
-                  <div class="row"><span class="sm muted">기준일</span><input id="stAnchorDate" type="date" class="ipt-inline" value="${c.anchorDate}" data-action="st-save" /></div>
+                  <div class="row"><label for="stAnchorDate" class="sm muted">기준일</label><input id="stAnchorDate" type="date" class="ipt-inline" value="${c.anchorDate}" data-action="st-save" /></div>
                   <div class="row">
-                    <span class="sm muted">기준일 근무</span>
+                    <label for="stAnchorShift" class="sm muted">기준일 근무</label>
                     <select id="stAnchorShift" class="ipt-inline" data-action="st-save">
                       ${SHIFTS.map((s, i) => `<option value="${i}" ${c.anchorShift===i?'selected':''}>${s}</option>`).join('')}
                     </select>
                   </div>
                 </div>
                 <div class="sec">
-                  <div class="sec-title"><span>지원근무 인정 시간</span></div>
-                  ${SUPPORTS.map((sp) => `
-                    <div class="row">
-                      <span class="sm muted">${sp}</span>
-                      <input type="number" step="0.5" min="0" class="ipt-inline" style="width:72px;" value="${sh[sp]}" data-action="st-sup" data-sup="${sp}" />
-                    </div>
-                  `).join('')}
-                </div>
-                <div class="sec">
-                  <div class="row">
-                    <span class="sm fw6">다크 모드</span>
-                    <button type="button" class="btn btn-sm ${state.theme==='dark'?'btn-primary':''}" data-action="toggle-theme">${state.theme==='dark'?'켜짐':'꺼짐'}</button>
-                  </div>
                   <div class="row">
                     <span class="sm fw6">데이터 백업 (JSON)</span>
                     <div style="display:flex; gap:6px;">
@@ -1469,7 +1421,7 @@
                     </div>
                   </div>
                   <div id="importBox" class="hidden" style="padding-top:10px;">
-                    <textarea id="importArea" class="ipt" style="height:80px; padding:8px; margin-bottom:8px;" placeholder="백업 JSON 붙여넣기"></textarea>
+                    <textarea id="importArea" class="ipt" style="height:84px; padding:10px; margin-bottom:8px;" placeholder="백업 JSON 붙여넣기"></textarea>
                     <button type="button" class="btn btn-primary btn-full" data-action="import-apply">복원 적용</button>
                   </div>
                   <div class="row">
@@ -1482,12 +1434,14 @@
           }
         };
 
-        /* Sheet open/close with Back button (popstate) & Swipe down */
-        const openSheet = () => {
+        /* Bottom Sheet Gestures & Back Button */
+        const openSheet = (mode) => {
           ui.sheetOpen = true;
-          ui.sheetTab = 'day';
-          ui.rangeStart = ui.selDate;
-          ui.rangeEnd = DU.addDays(ui.selDate, 1);
+          ui.sheetMode = mode;
+          if (mode === 'range') {
+            ui.rangeStart = ui.selDate;
+            ui.rangeEnd = DateUtil.addDays(ui.selDate, 1);
+          }
           Render.sheet();
           const bd = $('editBackdrop'), sh = $('editSheet');
           bd.classList.remove('hidden');
@@ -1502,6 +1456,7 @@
           ui.sheetOpen = false;
           $('editBackdrop').classList.add('hidden');
           $('editSheet').style.transform = '';
+          if (ui.tab === 'calendar') Render.calendar();
           if (!fromPop && ui.sheetHistoryPushed) {
             ui.sheetHistoryPushed = false;
             try { history.back(); } catch (e) {}
@@ -1513,7 +1468,6 @@
           if (ui.sheetOpen) closeSheet(true);
         });
 
-        // Sheet drag-down gesture
         (() => {
           let sy = 0, dy = 0, dragging = false, st = 0;
           const sh = $('editSheet'), bd = $('editBackdrop'), body = $('editSheetBody');
@@ -1540,7 +1494,6 @@
           });
         })();
 
-        // Calendar left/right swipe
         const bindCalSwipe = () => {
           const g = $('calGrid');
           if (!g) return;
@@ -1556,16 +1509,16 @@
           }, { passive: true });
         };
 
-        /* Actions */
+        /* 5. Actions */
         const Actions = {
           'complete-onboarding'() {
             const en = $('obEnlist').value;
-            if (!DU.valid(en)) { toast('입대일을 입력해주세요.'); return; }
+            if (!DateUtil.valid(en)) { toast('입대일을 입력해주세요.'); return; }
             state.profile.branch = $('obBranch').value || '육군';
             state.profile.enlistDate = en;
-            if (DU.valid($('obEdu').value)) state.profile.eduDate = $('obEdu').value;
-            if (DU.valid($('obUnit').value)) state.profile.unitDate = $('obUnit').value;
-            if (DU.valid($('obAnchorDate').value)) state.cycle.anchorDate = $('obAnchorDate').value;
+            if (DateUtil.valid($('obEdu').value)) state.profile.eduDate = $('obEdu').value;
+            if (DateUtil.valid($('obUnit').value)) state.profile.unitDate = $('obUnit').value;
+            if (DateUtil.valid($('obAnchorDate').value)) state.cycle.anchorDate = $('obAnchorDate').value;
             state.cycle.anchorShift = parseInt($('obAnchorShift').value, 10) || 0;
             Store.save();
             $('onboardingView').classList.add('hidden');
@@ -1609,19 +1562,20 @@
             $('ymModal').classList.add('hidden');
             Render.calendar();
           },
+          'hol-step'(el) {
+            const b = Calc.monthBonus(ui.calY, ui.calM);
+            const next = Math.max(0, Math.min(15, b.holidays + (parseInt(el.dataset.d, 10) || 0)));
+            state.holidayOverrides[b.key] = next;
+            Store.save();
+            Render.calendar();
+          },
           'toggle-stamp'() {
             ui.stampOn = !ui.stampOn;
             Render.calendar();
-            Render.stampDock();
-          },
-          'stamp-mode'(el) {
-            ui.stampMode = el.dataset.mode;
-            ui.stampVal = ui.stampMode === 'shift' ? '휴가' : '주정교';
-            Render.stampDock();
           },
           'stamp-pick'(el) {
             ui.stampVal = el.dataset.val;
-            Render.stampDock();
+            Render.calendar();
           },
           'cal-tap'(el) {
             const ds = el.dataset.date;
@@ -1629,45 +1583,25 @@
             ui.selDate = ds;
             if (ui.stampOn) {
               const rec = Store.rec(ds);
-              if (ui.stampVal === '지우기') {
-                if (ui.stampMode === 'shift') { rec.leave = ''; rec.support = ''; }
-                else rec.events = [];
-              } else if (ui.stampMode === 'shift') {
-                if (LEAVES.includes(ui.stampVal)) rec.leave = rec.leave === ui.stampVal ? '' : ui.stampVal;
-                else if (SUPPORTS.includes(ui.stampVal)) rec.support = rec.support === ui.stampVal ? '' : ui.stampVal;
+              if (ui.stampVal === '초기화') {
+                rec.status = '';
               } else {
-                const i = rec.events.indexOf(ui.stampVal);
-                if (i >= 0) rec.events.splice(i, 1); else rec.events.push(ui.stampVal);
+                rec.status = rec.status === ui.stampVal ? '' : ui.stampVal;
               }
               Store.setRec(ds, rec);
-              Render.calendar();
-              return;
             }
-            const now = Date.now();
-            if (ui.lastTapDate === ds && (now - ui.lastTapAt) < 320) {
-              ui.lastTapDate = '';
-              Render.calendar();
-              openSheet();
-            } else {
-              ui.lastTapDate = ds;
-              ui.lastTapAt = now;
-              Render.calendar();
-            }
+            Render.calendar();
           },
-          'open-sheet'() { openSheet(); },
+          'open-day-sheet'() { openSheet('day'); },
+          'open-range-sheet'() { openSheet('range'); },
           'close-sheet'() { closeSheet(false); },
-          'sheet-tab'(el) { ui.sheetTab = el.dataset.st; Render.sheet(); },
-          'day-leave'(el) {
+          'day-status'(el) {
             const rec = Store.rec(ui.selDate);
-            rec.leave = rec.leave === el.dataset.val ? '' : el.dataset.val;
+            const v = el.dataset.val;
+            rec.status = (v === '정규' || rec.status === v) ? '' : v;
             Store.setRec(ui.selDate, rec);
-            Render.sheet(); Render.calendar();
-          },
-          'day-sup'(el) {
-            const rec = Store.rec(ui.selDate);
-            rec.support = rec.support === el.dataset.val ? '' : el.dataset.val;
-            Store.setRec(ui.selDate, rec);
-            Render.sheet(); Render.calendar();
+            Render.sheet();
+            Render.calendar();
           },
           'day-ev'(el) {
             const rec = Store.rec(ui.selDate);
@@ -1675,7 +1609,8 @@
             const i = rec.events.indexOf(v);
             if (i >= 0) rec.events.splice(i, 1); else rec.events.push(v);
             Store.setRec(ui.selDate, rec);
-            Render.sheet(); Render.calendar();
+            Render.sheet();
+            Render.calendar();
           },
           'day-memo'(el) {
             const rec = Store.rec(ui.selDate);
@@ -1683,115 +1618,119 @@
             Store.setRec(ui.selDate, rec);
           },
           'day-clear'() {
-            Store.setRec(ui.selDate, { leave: '', support: '', events: [], memo: '' });
-            Render.sheet(); Render.calendar();
+            Store.setRec(ui.selDate, { status: '', events: [], memo: '' });
+            Render.sheet();
+            Render.calendar();
           },
           'rng-change'() {
             ui.rangeStart = $('rngStart').value;
             ui.rangeEnd = $('rngEnd').value;
-            Render.sheet();
           },
-          'rng-leave'(el) { ui.rangeLeave = el.dataset.val; Render.sheet(); },
-          'rng-preset'(el) {
-            const days = parseInt(el.dataset.days, 10) || 2;
-            ui.rangeEnd = DU.addDays(ui.rangeStart, days - 1);
+          'rng-status'(el) {
+            ui.rangeStatus = el.dataset.val;
             Render.sheet();
           },
           'rng-apply'() {
-            if (!DU.valid(ui.rangeStart) || !DU.valid(ui.rangeEnd) || ui.rangeStart > ui.rangeEnd) {
+            if (!DateUtil.valid(ui.rangeStart) || !DateUtil.valid(ui.rangeEnd) || ui.rangeStart > ui.rangeEnd) {
               toast('기간을 확인해주세요.'); return;
             }
-            const n = DU.diff(ui.rangeStart, ui.rangeEnd);
+            const n = DateUtil.diff(ui.rangeStart, ui.rangeEnd);
             if (n > 60) { toast('최대 60일까지 가능합니다.'); return; }
             for (let i = 0; i <= n; i++) {
-              const ds = DU.addDays(ui.rangeStart, i);
+              const ds = DateUtil.addDays(ui.rangeStart, i);
               const rec = Store.rec(ds);
-              rec.leave = ui.rangeLeave;
+              rec.status = ui.rangeStatus === '정규' ? '' : ui.rangeStatus;
               Store.setRec(ds, rec);
             }
             Render.calendar();
             closeSheet(false);
             toast(`${n + 1}일 적용되었습니다.`);
           },
-          'iloe-prev'() { ui.iloeM--; if (ui.iloeM < 1) { ui.iloeM = 12; ui.iloeY--; } Render.leave(); },
-          'iloe-next'() { ui.iloeM++; if (ui.iloeM > 12) { ui.iloeM = 1; ui.iloeY++; } Render.leave(); },
-          'toggle-recruit'() { state.recruitPassUsed = !state.recruitPassUsed; Store.save(); Render.leave(); },
+          'toggle-recruit'() {
+            state.recruitPassUsed = !state.recruitPassUsed;
+            Store.save();
+            Render.leave();
+          },
           'pt-quick'(el) {
             const v = parseInt(el.dataset.v, 10) || 0;
             state.points.push({ id: String(Date.now()) + Math.random().toString(36).slice(2,5), date: todayStr, val: v, reason: v > 0 ? '상점' : '감점' });
-            Store.save(); Render.leave();
+            Store.save();
+            Render.leave();
           },
           'pt-add'() {
             const v = parseInt($('ptVal').value, 10);
             if (!v) { toast('점수를 입력해주세요.'); return; }
             state.points.push({ id: String(Date.now()), date: todayStr, val: v, reason: ($('ptReason').value || '').trim() || '상점' });
-            Store.save(); Render.leave();
+            Store.save();
+            Render.leave();
           },
           'pt-del'(el) {
             state.points = state.points.filter((p) => p.id !== el.dataset.id);
-            Store.save(); Render.leave();
+            Store.save();
+            Render.leave();
           },
-          'cl-preset'(el) { if ($('clName')) $('clName').value = el.dataset.val; },
           'cl-add'() {
             const name = ($('clName').value || '').trim();
             const total = Math.max(1, parseInt($('clTotal').value, 10) || 1);
             if (!name) { toast('휴가명을 입력해주세요.'); return; }
             state.customLeaves.push({ id: String(Date.now()), name, total, used: 0 });
-            Store.save(); Render.leave();
+            Store.save();
+            Render.leave();
           },
           'cl-step'(el) {
             const d = parseInt(el.dataset.d, 10) || 0;
             const item = state.customLeaves.find((x) => x.id === el.dataset.id);
             if (!item) return;
             item.used = Math.max(0, Math.min(item.total, item.used + d));
-            Store.save(); Render.leave();
+            Store.save();
+            Render.leave();
           },
           'cl-del'(el) {
             state.customLeaves = state.customLeaves.filter((x) => x.id !== el.dataset.id);
-            Store.save(); Render.leave();
-          },
-          'rew-month'(el) { ui.rewM = parseInt(el.dataset.m, 10); Render.reward(); },
-          'rew-yprev'() { ui.rewY--; Render.reward(); },
-          'rew-ynext'() { ui.rewY++; Render.reward(); },
-          'hol-step'(el) {
-            const info = Calc.monthReward(ui.rewY, ui.rewM);
-            const next = Math.max(0, Math.min(15, info.hol + (parseInt(el.dataset.d, 10) || 0)));
-            state.holidayOverrides[info.key] = next;
-            Store.save(); Render.reward();
-          },
-          'hol-reset'() {
-            const key = `${ui.rewY}-${DU.pad(ui.rewM)}`;
-            delete state.holidayOverrides[key];
-            Store.save(); Render.reward();
+            Store.save();
+            Render.leave();
           },
           'st-save'() {
             state.profile.branch = $('stBranch').value;
-            if (DU.valid($('stEnlist').value)) state.profile.enlistDate = $('stEnlist').value;
-            if (DU.valid($('stEdu').value)) state.profile.eduDate = $('stEdu').value;
-            if (DU.valid($('stUnit').value)) state.profile.unitDate = $('stUnit').value;
-            state.profile.delayIl = Math.max(0, parseInt($('stDelayIl').value, 10) || 0);
-            state.profile.delaySang = Math.max(0, parseInt($('stDelaySang').value, 10) || 0);
-            if (DU.valid($('stAnchorDate').value)) state.cycle.anchorDate = $('stAnchorDate').value;
+            if (DateUtil.valid($('stEnlist').value)) state.profile.enlistDate = $('stEnlist').value;
+            if (DateUtil.valid($('stEdu').value)) state.profile.eduDate = $('stEdu').value;
+            if (DateUtil.valid($('stUnit').value)) state.profile.unitDate = $('stUnit').value;
+            state.profile.promoOffsetIl = parseInt($('stOffsetIl').value, 10) || 0;
+            state.profile.promoOffsetSang = parseInt($('stOffsetSang').value, 10) || 0;
+            if (DateUtil.valid($('stAnchorDate').value)) state.cycle.anchorDate = $('stAnchorDate').value;
             state.cycle.anchorShift = parseInt($('stAnchorShift').value, 10) || 0;
             Store.save();
             toast('저장되었습니다.');
           },
-          'st-sup'(el) {
-            const sp = el.dataset.sup;
-            state.supportHours[sp] = Math.max(0, parseFloat(el.value) || 0);
+          'toggle-theme'() {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
             Store.save();
           },
-          'toggle-theme'() {
-            state.theme = state.theme === 'dark' ? 'light' : 'dark';
-            document.documentElement.classList.toggle('dark', state.theme === 'dark');
-            Store.save(); Render.settings();
-          },
           'export-json'() {
-            const ta = document.createElement('textarea');
-            ta.value = JSON.stringify(state);
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); toast('백업 데이터가 복사되었습니다.'); } catch (e) { toast('복사에 실패했습니다.'); }
-            document.body.removeChild(ta);
+            const data = JSON.stringify(state);
+            const fallbackCopy = () => {
+              const ta = document.createElement('textarea');
+              ta.value = data;
+              ta.readOnly = true;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try {
+                const ok = document.execCommand('copy');
+                toast(ok ? '백업 데이터가 복사되었습니다.' : '복사에 실패했습니다.');
+              } catch (e) {
+                toast('복사에 실패했습니다.');
+              }
+              document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(data)
+                .then(() => toast('백업 데이터가 복사되었습니다.'))
+                .catch(fallbackCopy);
+            } else {
+              fallbackCopy();
+            }
           },
           'import-toggle'() { $('importBox').classList.toggle('hidden'); },
           'import-apply'() {
@@ -1799,7 +1738,7 @@
               const parsed = JSON.parse($('importArea').value);
               state = Store.merge(parsed);
               Store.save();
-              document.documentElement.classList.toggle('dark', state.theme === 'dark');
+              applyTheme(state.theme);
               Render.all();
               toast('복원되었습니다.');
             } catch (e) { toast('올바른 JSON 형식이 아닙니다.'); }
@@ -1808,7 +1747,7 @@
             askConfirm('모든 데이터를 초기화할까요?', () => {
               Store.clear();
               state = Store.defaults();
-              document.documentElement.classList.remove('dark');
+              applyTheme('light');
               showOnboarding();
               toast('초기화되었습니다.');
             });
@@ -1843,23 +1782,42 @@
         });
 
         /* Init */
+        const syncToday = () => {
+          const cur = DateUtil.today();
+          if (cur !== todayStr) {
+            const prev = todayStr;
+            todayStr = cur;
+            if (ui.selDate === prev) ui.selDate = cur;
+            Render.all();
+          }
+        };
+
         const showOnboarding = () => {
-          const today = DU.today();
+          const today = DateUtil.today();
           $('obBranch').value = state.profile.branch;
           $('obEnlist').value = today;
           $('obEdu').value = today;
           $('obUnit').value = today;
           $('obAnchorDate').value = today;
-          $('obAnchorShift').value = String(state.cycle.anchorShift);
+          $('obAnchorShift').value = String(Calc.shiftIdx(today));
           $('appShell').classList.add('hidden');
           $('onboardingView').classList.remove('hidden');
         };
 
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) safeRun(syncToday);
+        });
+
         safeRun(() => {
-          if (state.theme === 'dark') document.documentElement.classList.add('dark');
+          let savedTheme = state.theme;
+          try { savedTheme = localStorage.getItem(THEME_KEY) || state.theme; } catch (e) {}
+          applyTheme(savedTheme);
           if (!Store.hasSaved()) showOnboarding();
           else Render.all();
-          setInterval(() => { if (ui.tab === 'home') Render.livePct(); }, 100);
+          setInterval(() => {
+            syncToday();
+            if (ui.tab === 'home') Render.livePct();
+          }, 1000);
           if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
           }
