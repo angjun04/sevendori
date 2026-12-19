@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sevendori-v2';
+const CACHE_NAME = 'sevendori-v3';
 const ASSETS = [
   './',
   './index.html',
