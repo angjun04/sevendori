@@ -317,7 +317,7 @@
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
     .badge-bad { background: var(--danger-soft); color: var(--danger); }
 
-    /* 6x2 Quick Input Keypad */
+    /* Quick Input Keypad */
     .stamp-panel {
       background: var(--surface);
       border-top: 1px solid var(--line);
@@ -704,6 +704,8 @@
           selDate: todayStr,
           stampOn: false,
           stampVal: '연가',
+          lastTapDate: '',
+          lastTapTime: 0,
           sheetOpen: false,
           sheetMode: 'day',
           sheetHistoryPushed: false,
@@ -712,6 +714,20 @@
           rangeStatus: '연가',
           confirmCb: null,
           toastTimer: null
+        };
+
+        const syncToday = () => {
+          const cur = DateUtil.today();
+          if (cur !== todayStr) {
+            const wasTodaySel = ui.selDate === todayStr;
+            todayStr = cur;
+            if (wasTodaySel) {
+              ui.selDate = cur;
+              ui.calY = parseInt(cur.slice(0, 4), 10);
+              ui.calM = parseInt(cur.slice(5, 7), 10);
+            }
+            if (!$('appShell').classList.contains('hidden')) Render.all();
+          }
         };
 
         /* 3. Calc */
@@ -822,15 +838,17 @@
           },
           countStatusStats(start, end) {
             if (!DateUtil.valid(start) || !DateUtil.valid(end) || start > end) {
-              return { oechul: 0, yeonga: 0, posang: 0, wiro: 0, bosang: 0, oebakDays: 0, oebakPairs: 0 };
+              return { oechul: 0, iloe: 0, iloeDates: [], yeonga: 0, posang: 0, wiro: 0, bosang: 0, oebakDays: 0, oebakPairs: 0 };
             }
             const n = DateUtil.diff(start, end);
             let oechul = 0, yeonga = 0, posang = 0, wiro = 0, bosang = 0;
+            const iloeDates = [];
             const oebakDays = [];
             for (let i = 0; i <= n; i++) {
               const ds = DateUtil.addDays(start, i);
               const st = state.records[ds] && state.records[ds].status;
               if (st === '외출') oechul++;
+              else if (st === '일외') iloeDates.push(ds);
               else if (st === '연가') yeonga++;
               else if (st === '포상') posang++;
               else if (st === '위로') wiro++;
@@ -845,7 +863,7 @@
                 i += 1;
               }
             }
-            return { oechul, yeonga, posang, wiro, bosang, oebakDays: oebakDays.length, oebakPairs: pairs };
+            return { oechul, iloe: iloeDates.length, iloeDates, yeonga, posang, wiro, bosang, oebakDays: oebakDays.length, oebakPairs: pairs };
           },
           regularLeavePhases() {
             const cfg = this.branchCfg();
@@ -901,17 +919,6 @@
               if (r && Array.isArray(r.events) && r.events.includes(evName)) dates.push(ds);
             });
             return dates.sort();
-          },
-          monthIlwe(y, m) {
-            const dim = DateUtil.daysInMonth(y, m);
-            const dates = [];
-            for (let d = 1; d <= dim; d++) {
-              const ds = DateUtil.fmt(y, m, d);
-              if (state.records[ds] && state.records[ds].status === '일외') {
-                dates.push(ds);
-              }
-            }
-            return { count: dates.length, dates };
           }
         };
 
@@ -1259,6 +1266,35 @@
                 </div>
               `).join('');
 
+              // Monthly 일외 (1/month, all branches)
+              const curY = parseInt(todayStr.slice(0, 4), 10);
+              const curM = parseInt(todayStr.slice(5, 7), 10);
+              const mStart = DateUtil.fmt(curY, curM, 1);
+              const mEnd = DateUtil.fmt(curY, curM, DateUtil.daysInMonth(curY, curM));
+              const monthStats = Calc.countStatusStats(mStart, mEnd);
+              const iloeUsed = monthStats.iloe;
+              const iloeTag = iloeUsed === 0
+                ? '<span class="tag badge-warn">미사용</span>'
+                : (iloeUsed === 1 ? '<span class="tag badge-ok">사용 완료</span>' : '<span class="tag badge-bad">초과</span>');
+              const iloeDatesText = monthStats.iloeDates.length
+                ? monthStats.iloeDates.map((d) => DateUtil.short(d)).join(', ')
+                : '이번 달 사용 기록 없음';
+              const iloeHtml = `
+                <div class="sec">
+                  <div class="sec-title">
+                    <span>일외 (월 1회)</span>
+                    <span class="sm fw7 accent">${iloeUsed} / 1회</span>
+                  </div>
+                  <div class="row">
+                    <div>
+                      <div class="sm fw6">${curY}년 ${curM}월</div>
+                      <div class="xs muted">${esc(iloeDatesText)}</div>
+                    </div>
+                    ${iloeTag}
+                  </div>
+                </div>
+              `;
+
               let branchTrackerHtml = '';
               if (br === '육군' || br === '해병대') {
                 const qs = Calc.quarters();
@@ -1322,14 +1358,6 @@
 
               // Other leaves summary from calendar + manual records
               const allStats = Calc.countStatusStats(state.profile.enlistDate, Calc.dischargeDate());
-              const curY = parseInt(todayStr.slice(0, 4), 10);
-              const curM = parseInt(todayStr.slice(5, 7), 10);
-              const ilwe = Calc.monthIlwe(curY, curM);
-              const ilweStatus = ilwe.count === 0 ? '미사용' : (ilwe.count === 1 ? '사용 완료' : '초과');
-              const ilweBadgeCls = ilwe.count === 0 ? 'badge-warn' : (ilwe.count === 1 ? 'badge-ok' : 'badge-bad');
-              const ilweDatesText = ilwe.dates.length
-                ? ilwe.dates.map((ds) => DateUtil.short(ds)).join(', ')
-                : '이번 달 사용 내역 없음';
               const clHtml = state.customLeaves.map((cl) => `
                 <div class="row">
                   <div>
@@ -1352,20 +1380,8 @@
                   </div>
                   ${phasesHtml}
                 </div>
+                ${iloeHtml}
                 ${branchTrackerHtml}
-                <div class="sec">
-                  <div class="sec-title">
-                    <span>일외 (월 1회)</span>
-                    <span class="sm fw7 accent">${ilwe.count} / 1회</span>
-                  </div>
-                  <div class="row">
-                    <div>
-                      <div class="sm fw6">${curY}년 ${curM}월 일외</div>
-                      <div class="xs muted">${esc(ilweDatesText)}</div>
-                    </div>
-                    <span class="tag ${ilweBadgeCls}">${ilweStatus}</span>
-                  </div>
-                </div>
                 <div class="sec">
                   <div class="sec-title">
                     <span>상점</span>
@@ -1603,6 +1619,8 @@
           },
           'toggle-stamp'() {
             ui.stampOn = !ui.stampOn;
+            ui.lastTapDate = '';
+            ui.lastTapTime = 0;
             Render.calendar();
           },
           'stamp-pick'(el) {
@@ -1614,6 +1632,8 @@
             if (!ds) return;
             ui.selDate = ds;
             if (ui.stampOn) {
+              ui.lastTapDate = '';
+              ui.lastTapTime = 0;
               const rec = Store.rec(ds);
               if (ui.stampVal === '초기화') {
                 rec.status = '';
@@ -1621,8 +1641,21 @@
                 rec.status = rec.status === ui.stampVal ? '' : ui.stampVal;
               }
               Store.setRec(ds, rec);
+              Render.calendar();
+              return;
             }
-            Render.calendar();
+            const now = Date.now();
+            const isDouble = (ds === ui.lastTapDate && (now - ui.lastTapTime) < 400);
+            if (isDouble) {
+              ui.lastTapDate = '';
+              ui.lastTapTime = 0;
+              Render.calendar();
+              openSheet('day');
+            } else {
+              ui.lastTapDate = ds;
+              ui.lastTapTime = now;
+              Render.calendar();
+            }
           },
           'open-day-sheet'() { openSheet('day'); },
           'open-range-sheet'() { openSheet('range'); },
@@ -1739,25 +1772,22 @@
             Store.save();
           },
           'export-json'() {
-            const data = JSON.stringify(state);
+            const json = JSON.stringify(state);
             const fallbackCopy = () => {
               const ta = document.createElement('textarea');
-              ta.value = data;
-              ta.readOnly = true;
+              ta.value = json;
               ta.style.position = 'fixed';
               ta.style.opacity = '0';
               document.body.appendChild(ta);
+              ta.focus();
               ta.select();
-              try {
-                const ok = document.execCommand('copy');
-                toast(ok ? '백업 데이터가 복사되었습니다.' : '복사에 실패했습니다.');
-              } catch (e) {
-                toast('복사에 실패했습니다.');
-              }
+              let ok = false;
+              try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
               document.body.removeChild(ta);
+              toast(ok ? '백업 데이터가 복사되었습니다.' : '복사에 실패했습니다.');
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(data)
+              navigator.clipboard.writeText(json)
                 .then(() => toast('백업 데이터가 복사되었습니다.'))
                 .catch(fallbackCopy);
             } else {
@@ -1814,16 +1844,6 @@
         });
 
         /* Init */
-        const syncToday = () => {
-          const cur = DateUtil.today();
-          if (cur !== todayStr) {
-            const prev = todayStr;
-            todayStr = cur;
-            if (ui.selDate === prev) ui.selDate = cur;
-            Render.all();
-          }
-        };
-
         const showOnboarding = () => {
           const today = DateUtil.today();
           $('obBranch').value = state.profile.branch;
@@ -1836,10 +1856,6 @@
           $('onboardingView').classList.remove('hidden');
         };
 
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) safeRun(syncToday);
-        });
-
         safeRun(() => {
           let savedTheme = state.theme;
           try { savedTheme = localStorage.getItem(THEME_KEY) || state.theme; } catch (e) {}
@@ -1850,6 +1866,9 @@
             syncToday();
             if (ui.tab === 'home') Render.livePct();
           }, 1000);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncToday();
+          });
           if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
           }
