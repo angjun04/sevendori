@@ -532,9 +532,9 @@
         const SHIFTS = ['주간', '야간', '야비', '완비'];
         const SHIFT_CLS = ['b-day', 'b-night', 'b-yabi', 'b-wanbi'];
 
-        const QUICK_ITEMS = ['연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '주지', '야지', '대기', '초기화'];
-        const DAY_STATUS_LIST = ['정규', '연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '주지', '야지', '대기'];
-        const ZERO_HOUR_SET = new Set(['연가', '포상', '위로', '보상', '외박', '외출', '조퇴', '열외', '대기']);
+        const QUICK_ITEMS = ['연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '대기', '초기화'];
+        const DAY_STATUS_LIST = ['정규', '연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '대기'];
+        const ZERO_HOUR_SET = new Set(['연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '대기']);
         const SUP_SET = new Set(['주지', '야지']);
 
         const UNIT_EVENTS = [
@@ -901,6 +901,17 @@
               if (r && Array.isArray(r.events) && r.events.includes(evName)) dates.push(ds);
             });
             return dates.sort();
+          },
+          monthIlwe(y, m) {
+            const dim = DateUtil.daysInMonth(y, m);
+            const dates = [];
+            for (let d = 1; d <= dim; d++) {
+              const ds = DateUtil.fmt(y, m, d);
+              if (state.records[ds] && state.records[ds].status === '일외') {
+                dates.push(ds);
+              }
+            }
+            return { count: dates.length, dates };
           }
         };
 
@@ -1223,7 +1234,7 @@
                   <div style="margin-bottom:16px;">
                     <div class="xs muted" style="margin-bottom:6px;">유형</div>
                     <div class="chip-wrap">
-                      ${['연가','포상','위로','보상','외박','외출','조퇴','열외','대기','정규'].map((st) => `<button type="button" class="chip ${ui.rangeStatus === st ? 'active' : ''}" data-action="rng-status" data-val="${st}">${st}</button>`).join('')}
+                      ${['연가','포상','위로','보상','외박','외출','일외','조퇴','열외','대기','정규'].map((st) => `<button type="button" class="chip ${ui.rangeStatus === st ? 'active' : ''}" data-action="rng-status" data-val="${st}">${st}</button>`).join('')}
                     </div>
                   </div>
                   <button type="button" class="btn btn-primary btn-full" data-action="rng-apply">기간 적용</button>
@@ -1311,6 +1322,14 @@
 
               // Other leaves summary from calendar + manual records
               const allStats = Calc.countStatusStats(state.profile.enlistDate, Calc.dischargeDate());
+              const curY = parseInt(todayStr.slice(0, 4), 10);
+              const curM = parseInt(todayStr.slice(5, 7), 10);
+              const ilwe = Calc.monthIlwe(curY, curM);
+              const ilweStatus = ilwe.count === 0 ? '미사용' : (ilwe.count === 1 ? '사용 완료' : '초과');
+              const ilweBadgeCls = ilwe.count === 0 ? 'badge-warn' : (ilwe.count === 1 ? 'badge-ok' : 'badge-bad');
+              const ilweDatesText = ilwe.dates.length
+                ? ilwe.dates.map((ds) => DateUtil.short(ds)).join(', ')
+                : '이번 달 사용 내역 없음';
               const clHtml = state.customLeaves.map((cl) => `
                 <div class="row">
                   <div>
@@ -1334,6 +1353,19 @@
                   ${phasesHtml}
                 </div>
                 ${branchTrackerHtml}
+                <div class="sec">
+                  <div class="sec-title">
+                    <span>일외 (월 1회)</span>
+                    <span class="sm fw7 accent">${ilwe.count} / 1회</span>
+                  </div>
+                  <div class="row">
+                    <div>
+                      <div class="sm fw6">${curY}년 ${curM}월 일외</div>
+                      <div class="xs muted">${esc(ilweDatesText)}</div>
+                    </div>
+                    <span class="tag ${ilweBadgeCls}">${ilweStatus}</span>
+                  </div>
+                </div>
                 <div class="sec">
                   <div class="sec-title">
                     <span>상점</span>
