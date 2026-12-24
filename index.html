@@ -532,10 +532,10 @@
         const SHIFTS = ['주간', '야간', '야비', '완비'];
         const SHIFT_CLS = ['b-day', 'b-night', 'b-yabi', 'b-wanbi'];
 
-        const QUICK_ITEMS = ['연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '대기', '초기화'];
-        const DAY_STATUS_LIST = ['정규', '연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '대기'];
+        const QUICK_ITEMS = ['연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '전지', '후지', '초지', '대기', '초기화'];
+        const DAY_STATUS_LIST = ['정규', '연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '주지', '야지', '전지', '후지', '초지', '대기'];
         const ZERO_HOUR_SET = new Set(['연가', '포상', '위로', '보상', '외박', '외출', '일외', '조퇴', '열외', '대기']);
-        const SUP_SET = new Set(['주지', '야지']);
+        const SUP_SET = new Set(['주지', '야지', '전지', '후지', '초지']);
 
         const UNIT_EVENTS = [
           '정신전력교육',
@@ -789,6 +789,8 @@
             const st = rec.status;
             if (st === '주지') return 10;
             if (st === '야지') return 14;
+            if (st === '전지' || st === '후지') return 4.5;
+            if (st === '초지') return 4;
             if (st && ZERO_HOUR_SET.has(st)) return 0;
             const idx = this.shiftIdx(ds);
             if (idx === 0) return 10;
@@ -830,6 +832,7 @@
               if (rec.status && ZERO_HOUR_SET.has(rec.status)) continue;
               if (rec.status === '주지') { day++; continue; }
               if (rec.status === '야지') { night++; continue; }
+              if (rec.status && SUP_SET.has(rec.status)) continue;
               const idx = this.shiftIdx(ds);
               if (idx === 0) day++;
               else if (idx === 1) night++;
@@ -1241,7 +1244,7 @@
                   <div style="margin-bottom:16px;">
                     <div class="xs muted" style="margin-bottom:6px;">유형</div>
                     <div class="chip-wrap">
-                      ${['연가','포상','위로','보상','외박','외출','일외','조퇴','열외','대기','정규'].map((st) => `<button type="button" class="chip ${ui.rangeStatus === st ? 'active' : ''}" data-action="rng-status" data-val="${st}">${st}</button>`).join('')}
+                      ${['연가','포상','위로','보상','외박','외출','일외','조퇴','열외','주지','야지','전지','후지','초지','대기','정규'].map((st) => `<button type="button" class="chip ${ui.rangeStatus === st ? 'active' : ''}" data-action="rng-status" data-val="${st}">${st}</button>`).join('')}
                     </div>
                   </div>
                   <button type="button" class="btn btn-primary btn-full" data-action="rng-apply">기간 적용</button>
